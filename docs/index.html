@@ -12,6 +12,20 @@ th{background:#fafafa;position:sticky;top:0} th.hl,td.hl{background:#fff8e6} aud
 <p class="sub">把小聲的耳語轉成自然的正常說話聲。這頁比較作者官方輸出，和我們依照公開權重自行重建的推論程式。</p>
 <div class="note"><b>怎麼聽：</b>每一行是同一段中文耳語。建議比較「官方 WhisperVC」和兩個「重建版」：字清不清楚、聲調對不對、音色像不像「本人正常聲」、有沒有電子雜音。重建版已做音量正規化，音量差異請忽略。<br>
 <b>重建版</b>：粗 mel = 只用 FastSpeech2 解碼器的粗略頻譜；加流匹配 = 再加上流匹配模型補細節（溫度 0.3，這段的接法還在調）。</div>
+<h2 style="font-size:18px;margin:26px 0 8px">流程架構</h2>
+<p style="margin:0 0 10px">WhisperVC 分成兩大段：紫色的前半段負責<b>理解內容</b>，把耳語翻譯成「正常說話時的特徵」；珊瑚色的後半段負責<b>產生聲音</b>，依照這些特徵和說話者的音色，把聲音畫出來。</p>
+<div style="display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start">
+<img src="pipeline.svg" alt="WhisperVC 推論流程圖" style="flex:1 1 420px;max-width:560px;width:100%">
+<ul style="flex:1 1 300px;margin:0;padding-left:20px;font-size:14px">
+<li><b>Whisper-large-v3 編碼器</b>：OpenAI 的語音辨識模型，負責「聽懂」內容。整個模型約 7.4 億參數，它就占了 6.4 億，也是最慢的一段。</li>
+<li><b>VAE 對齊器</b>：最關鍵的一步，把耳語特徵轉成正常說話特徵。少了它，和官方輸出的頻譜誤差會從 0.44 升到 0.89。</li>
+<li><b>長度對齊</b>：Whisper 每秒輸出 50 格，後面產生聲音要每秒約 86 格，所以要拉長。</li>
+<li><b>FastSpeech2 解碼器</b>：畫出粗略的 mel 頻譜，說話者的音色向量在這裡加進來。</li>
+<li><b>流匹配（CFM）</b>：在粗略頻譜上補細節和音高，讓聲音更自然。這段的接法我們還在調整。</li>
+<li><b>HiFi-GAN 聲碼器</b>：把頻譜轉成 22.05 kHz、真正能聽的聲音。</li>
+<li><b>音色向量</b>：用 WeSpeaker 從一段正常說話的錄音抽出來，決定輸出聽起來像誰。</li>
+</ul></div>
+<h2 style="font-size:18px;margin:26px 0 8px">試聽對照</h2>
 <div class="wrap"><table><tr><th>樣本</th><th class="">耳語原音</th><th class="">本人正常聲<br><small>（標準答案）</small></th><th class="">官方 WhisperVC</th><th class="hl">重建版<br><small>粗 mel</small></th><th class="hl">重建版<br><small>加流匹配</small></th></tr>
 <tr><td>#1<br><small>S0052</small></td><td class=""><audio controls preload="none" src="audio/S0052_MIC_0052_00073_whisper.wav"></audio></td><td class=""><audio controls preload="none" src="audio/S0052_MIC_0052_00073_gt.wav"></audio></td><td class=""><audio controls preload="none" src="audio/S0052_MIC_0052_00073_ours.wav"></audio></td><td class="hl"><audio controls preload="none" src="audio/S0052_MIC_0052_00073_rebuilt_coarse.wav"></audio></td><td class="hl"><audio controls preload="none" src="audio/S0052_MIC_0052_00073_rebuilt_cfm.wav"></audio></td></tr>
 <tr><td>#2<br><small>S0077</small></td><td class=""><audio controls preload="none" src="audio/S0077_MIC_0077_00098_whisper.wav"></audio></td><td class=""><audio controls preload="none" src="audio/S0077_MIC_0077_00098_gt.wav"></audio></td><td class=""><audio controls preload="none" src="audio/S0077_MIC_0077_00098_ours.wav"></audio></td><td class="hl"><audio controls preload="none" src="audio/S0077_MIC_0077_00098_rebuilt_coarse.wav"></audio></td><td class="hl"><audio controls preload="none" src="audio/S0077_MIC_0077_00098_rebuilt_cfm.wav"></audio></td></tr>
