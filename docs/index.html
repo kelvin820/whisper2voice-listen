@@ -10,6 +10,7 @@ th{background:#fafafa;position:sticky;top:0} th.hl,td.hl{background:#fff8e6} aud
 </style></head><body>
 <h1>耳語轉正常語音：WhisperVC 重建試聽</h1>
 <p class="sub">把小聲的耳語轉成自然的正常說話聲。這頁比較作者官方輸出，和我們依照公開權重自行重建的推論程式。</p>
+<p style="background:#eef6ff;border:1px solid #b9d7ff;border-radius:8px;padding:8px 12px;font-size:15px"><b>新：</b><a href="box.html">我們盒子收的耳語：MeanVC2 vs WhisperVC 對照試聽 →</a></p>
 <div class="note"><b>怎麼聽：</b>每一行是同一段中文耳語。建議比較「官方 WhisperVC」和兩個「重建版」：字清不清楚、聲調對不對、音色像不像「本人正常聲」、有沒有電子雜音。重建版已做音量正規化，音量差異請忽略。<br>
 <b>重建版</b>：粗 mel = 只用 FastSpeech2 解碼器的粗略頻譜；加流匹配 = 再加上流匹配模型補細節（溫度 0.3，這段的接法還在調）。</div>
 <h2 style="font-size:18px;margin:26px 0 8px">流程架構</h2>
