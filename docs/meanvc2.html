@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MeanVC2：目前採用的方案</title>
+<style>
+body{font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;margin:0 auto;max-width:1180px;padding:20px;color:#222;line-height:1.55}
+h1{font-size:22px;margin:0 0 6px} .sub{color:#555;margin:0 0 18px}
+.note{background:#f6f7f9;border:1px solid #e3e5e8;border-radius:8px;padding:12px 16px;margin:14px 0;font-size:14px}
+table{border-collapse:collapse;width:100%} th,td{padding:6px 8px;border-bottom:1px solid #e5e5e5;text-align:left;vertical-align:middle;font-size:13px}
+th{background:#fafafa;position:sticky;top:0} th.hl,td.hl{background:#fff8e6} audio{width:200px;height:34px}
+.wrap{overflow-x:auto} small{color:#777;font-weight:normal} footer{color:#777;font-size:12px;margin-top:22px}
+</style></head><body>
+<nav style="font-size:13px;margin:0 0 14px;padding:8px 0;border-bottom:1px solid #e3e5e8"><a href="index.html">首頁</a>　<a href="product.html">產品模式</a>　<b>MeanVC2（目前方案）</b>　<a href="box_ft.html">微調進度</a>　<a href="box.html">盒子耳語：MeanVC2 vs WhisperVC</a>　<a href="whispervc.html">WhisperVC 專頁</a></nav>
+<h1>MeanVC2：目前採用的方案</h1>
+<h2 style="font-size:18px;margin:16px 0 8px">流程架構</h2>
+<p style="margin:0 0 10px">WhisperVC 連「正常聲輸入」都會轉出外國腔，聲調上限太低，所以我們改用 <a href="https://github.com/ASLP-lab/MeanVC2">MeanVC2</a>（ASLP-lab，Apache-2.0）。它原本是一般的<b>即時串流變聲</b>模型，並非為耳語設計，但架構小、延遲低，適合之後搬到手機。一樣分成「理解內容」和「產生聲音」兩段；我們只改了前半段的辨識編碼器（橘色標籤），詳細過程見 <a href="box_ft.html#tech">微調技術細節</a>。</p>
+<div style="display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start">
+<img src="meanvc2_pipeline.svg" alt="MeanVC2 推論流程圖" style="flex:1 1 420px;max-width:560px;width:100%">
+<ul style="flex:1 1 300px;margin:0;padding-left:20px;font-size:14px">
+<li><b>Fast-U2++ 串流辨識編碼器</b>：中文語音辨識模型的編碼器，取它的中間層當「內容特徵」（256 維，每 40 ms 一格），只保留說了什麼、去掉是誰說的。原版沒聽過耳語，所以耳語進去內容就糊了，這是我們微調的地方（可訓練參數約 3,600 萬）。</li>
+<li><b>內插 ×4</b>：內容特徵每 40 ms 一格，生成模型每 10 ms 一格，所以線性內插拉長 4 倍。</li>
+<li><b>DiT 串流生成模型</b>：Diffusion Transformer，用 MeanFlow（平均流）訓練，只要 3 步就能從雜訊生成 80 維 mel 頻譜。每次處理 120 ms，再往後看 40 ms，靠 KV 快取延續前文，所以能即時串流。我們最後選用<b>原版權重、不微調</b>。</li>
+<li><b>Vocos 聲碼器</b>：把 mel 頻譜轉成 16 kHz 聲音，速度很快。</li>
+<li><b>目標音色</b>：WavLM-Large＋ECAPA-TDNN 從一段正常說話錄音抽出 256 維向量，決定輸出像誰。換成別人的聲音就是「保護聲紋」場景。</li>
+<li><b>速度</b>：整個生成模型約 1,800 萬參數；目前在 PC 的 CPU 上每句約 2–4 秒（尚未針對即時最佳化）。</li>
+</ul></div>
+<table style="width:auto;margin:14px 0 4px"><tr><th></th><th>WhisperVC</th><th>MeanVC2（我們的版本）</th></tr>
+<tr><td>內容理解</td><td>Whisper-large-v3（6.4 億參數）＋VAE 對齊器</td><td>Fast-U2++ 串流編碼器，用耳語配對資料微調</td></tr>
+<tr><td>聲音生成</td><td>FastSpeech2＋流匹配＋HiFi-GAN（22.05 kHz）</td><td>DiT＋MeanFlow 3 步＋Vocos（16 kHz）</td></tr>
+<tr><td>能否串流</td><td>否，整句處理</td><td>是，120 ms 分段</td></tr>
+<tr><td>CPU 每句</td><td>約 18 秒</td><td>約 2–4 秒</td></tr>
+<tr><td>聽感</td><td>明顯外國腔，正常聲輸入也一樣</td><td>正常聲輸入自然；耳語輸入字已清楚許多，聲調仍偏平</td></tr>
+<tr><td>授權</td><td>CC BY-NC-SA 4.0（非商業）</td><td>Apache-2.0（另用 CC BY-NC-SA 的 AISHELL6 資料微調，該版本限非商業）</td></tr></table>
+
+<h2 style="font-size:18px;margin:26px 0 8px">試聽</h2>
+<ul style="font-size:14px"><li><a href="box_ft.html"><b>微調進度</b></a>：5 句沒參與訓練的盒子耳語，原版 → 三輪微調的四個版本並排，附分數與完整技術細節。</li>
+<li><a href="box.html">盒子耳語 30 句：MeanVC2（未微調）vs WhisperVC</a>：當初決定改用 MeanVC2 的依據。</li></ul>
+<footer style="margin-top:40px;padding:22px 0 6px;border-top:1px solid #e3e5e8;text-align:center"><img src="img/dayday_logo.png" alt="DayDay Inc." style="height:56px;width:auto"></footer>
+</body></html>

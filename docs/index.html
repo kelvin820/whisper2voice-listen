@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>耳語轉正常語音：技術研究與試聽</title>
+<title>耳語轉正常語音：技術研究</title>
 <style>
 body{font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;margin:0 auto;max-width:1180px;padding:20px;color:#222;line-height:1.55}
 h1{font-size:22px;margin:0 0 6px} .sub{color:#555;margin:0 0 18px}
@@ -8,8 +8,9 @@ table{border-collapse:collapse;width:100%} th,td{padding:6px 8px;border-bottom:1
 th{background:#fafafa;position:sticky;top:0} th.hl,td.hl{background:#fff8e6} audio{width:200px;height:34px}
 .wrap{overflow-x:auto} small{color:#777;font-weight:normal} footer{color:#777;font-size:12px;margin-top:22px}
 </style></head><body>
-<h1>耳語轉正常語音：技術研究與試聽</h1>
-<p class="sub">把小聲的耳語轉成自然的正常說話聲。這頁說明為什麼要做、目前採用的 MeanVC2 方案，以及先前評估的 WhisperVC（含官方輸出與我們重建版的試聽對照）。</p>
+<nav style="font-size:13px;margin:0 0 14px;padding:8px 0;border-bottom:1px solid #e3e5e8"><b>首頁</b>　<a href="product.html">產品模式</a>　<a href="meanvc2.html">MeanVC2（目前方案）</a>　<a href="box_ft.html">微調進度</a>　<a href="box.html">盒子耳語：MeanVC2 vs WhisperVC</a>　<a href="whispervc.html">WhisperVC 專頁</a></nav>
+<h1>耳語轉正常語音：技術研究</h1>
+<p class="sub">用氣音小聲說話，對方聽到的是清楚、自然的正常聲。這頁說明為什麼要做、我們做了什麼，細節與試聽在各專頁。</p>
 <section style="margin:6px 0 18px">
 <h2 style="font-size:19px;margin:10px 0 6px">為什麼要研究「耳語轉正常聲」：兩個場景</h2>
 <p style="font-size:14px;margin:0 0 10px">下面兩段是 Whispp 公司的產品示意影片（英文字幕），用來說明這類技術要解決的問題。<b>影片不是我們做的</b>；我們研究的是同類技術，目標是在手機上、用我們的盒子做到這兩個場景。</p>
@@ -31,59 +32,26 @@ th{background:#fafafa;position:sticky;top:0} th.hl,td.hl{background:#fff8e6} aud
 <b>目前進度：</b>字的清楚度已經大幅改善，聲調起伏偏平還要解決；之後的目標是在手機上即時執行。</div>
 <p style="font-size:11px;color:#888;margin:4px 0 0">影片為 Whispp 對外公開的 press kit 素材，版權屬 Whispp，本站為方便手機播放轉成 1080p，內容未經修改，僅作技術說明用途。</p>
 </section>
-<p style="background:#eef6ff;border:1px solid #b9d7ff;border-radius:8px;padding:8px 12px;font-size:15px"><b>最新：</b><a href="box_ft.html">MeanVC2 微調進度（5 句保留句，四個版本對照）→</a></p>
-<p style="background:#eef6ff;border:1px solid #b9d7ff;border-radius:8px;padding:8px 12px;font-size:15px"><b>先前：</b><a href="box.html">我們盒子收的耳語：MeanVC2 vs WhisperVC 對照試聽 →</a></p>
-
-<h2 style="font-size:18px;margin:30px 0 8px">MeanVC2 流程架構（目前採用的方案）</h2>
-<p style="margin:0 0 10px">WhisperVC 連「正常聲輸入」都會轉出外國腔，聲調上限太低，所以我們改用 <a href="https://github.com/ASLP-lab/MeanVC2">MeanVC2</a>（ASLP-lab，Apache-2.0）。它原本是一般的<b>即時串流變聲</b>模型，並非為耳語設計，但架構小、延遲低，適合之後搬到手機。一樣分成「理解內容」和「產生聲音」兩段；我們只改了前半段的辨識編碼器（橘色標籤），詳細過程見 <a href="box_ft.html#tech">微調進度頁</a>。</p>
-<div style="display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start">
-<img src="meanvc2_pipeline.svg" alt="MeanVC2 推論流程圖" style="flex:1 1 420px;max-width:560px;width:100%">
-<ul style="flex:1 1 300px;margin:0;padding-left:20px;font-size:14px">
-<li><b>Fast-U2++ 串流辨識編碼器</b>：中文語音辨識模型的編碼器，取它的中間層當「內容特徵」（256 維，每 40 ms 一格），只保留說了什麼、去掉是誰說的。原版沒聽過耳語，所以耳語進去內容就糊了，這是我們微調的地方（可訓練參數約 3,600 萬）。</li>
-<li><b>內插 ×4</b>：內容特徵每 40 ms 一格，生成模型每 10 ms 一格，所以線性內插拉長 4 倍。</li>
-<li><b>DiT 串流生成模型</b>：Diffusion Transformer，用 MeanFlow（平均流）訓練，只要 3 步就能從雜訊生成 80 維 mel 頻譜。每次處理 120 ms，再往後看 40 ms，靠 KV 快取延續前文，所以能即時串流。我們最後選用<b>原版權重、不微調</b>。</li>
-<li><b>Vocos 聲碼器</b>：把 mel 頻譜轉成 16 kHz 聲音，速度很快。</li>
-<li><b>目標音色</b>：WavLM-Large＋ECAPA-TDNN 從一段正常說話錄音抽出 256 維向量，決定輸出像誰。換成別人的聲音就是「保護聲紋」場景。</li>
-<li><b>速度</b>：整個生成模型約 1,800 萬參數；目前在 PC 的 CPU 上每句約 2–4 秒（尚未針對即時最佳化）。</li>
-</ul></div>
-<table style="width:auto;margin:14px 0 4px"><tr><th></th><th>WhisperVC</th><th>MeanVC2（我們的版本）</th></tr>
-<tr><td>內容理解</td><td>Whisper-large-v3（6.4 億參數）＋VAE 對齊器</td><td>Fast-U2++ 串流編碼器，用耳語配對資料微調</td></tr>
-<tr><td>聲音生成</td><td>FastSpeech2＋流匹配＋HiFi-GAN（22.05 kHz）</td><td>DiT＋MeanFlow 3 步＋Vocos（16 kHz）</td></tr>
-<tr><td>能否串流</td><td>否，整句處理</td><td>是，120 ms 分段</td></tr>
-<tr><td>CPU 每句</td><td>約 18 秒</td><td>約 2–4 秒</td></tr>
-<tr><td>聽感</td><td>明顯外國腔，正常聲輸入也一樣</td><td>正常聲輸入自然；耳語輸入字已清楚許多，聲調仍偏平</td></tr>
-<tr><td>授權</td><td>CC BY-NC-SA 4.0（非商業）</td><td>Apache-2.0（另用 CC BY-NC-SA 的 AISHELL6 資料微調，該版本限非商業）</td></tr></table>
-<h2 style="font-size:18px;margin:26px 0 8px">WhisperVC 流程架構（先前評估的方案）</h2>
-<p style="margin:0 0 10px">WhisperVC 分成兩大段：紫色的前半段負責<b>理解內容</b>，把耳語翻譯成「正常說話時的特徵」；珊瑚色的後半段負責<b>產生聲音</b>，依照這些特徵和說話者的音色，把聲音畫出來。</p>
-<div style="display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start">
-<img src="pipeline.svg" alt="WhisperVC 推論流程圖" style="flex:1 1 420px;max-width:560px;width:100%">
-<ul style="flex:1 1 300px;margin:0;padding-left:20px;font-size:14px">
-<li><b>Whisper-large-v3 編碼器</b>：OpenAI 的語音辨識模型，負責「聽懂」內容。整個模型約 7.4 億參數，它就占了 6.4 億，也是最慢的一段。</li>
-<li><b>VAE 對齊器</b>：最關鍵的一步，把耳語特徵轉成正常說話特徵。少了它，和官方輸出的頻譜誤差會從 0.44 升到 0.89。</li>
-<li><b>長度對齊</b>：Whisper 每秒輸出 50 格，後面產生聲音要每秒約 86 格，所以要拉長。</li>
-<li><b>FastSpeech2 解碼器</b>：畫出粗略的 mel 頻譜，說話者的音色向量在這裡加進來。</li>
-<li><b>流匹配（CFM）</b>：在粗略頻譜上補細節和音高，讓聲音更自然。這段的接法我們還在調整。</li>
-<li><b>HiFi-GAN 聲碼器</b>：把頻譜轉成 22.05 kHz、真正能聽的聲音。</li>
-<li><b>音色向量</b>：用 WeSpeaker 從一段正常說話的錄音抽出來，決定輸出聽起來像誰。</li>
-</ul></div>
-<h2 style="font-size:18px;margin:26px 0 8px">WhisperVC 試聽對照</h2>
-<div class="note"><b>怎麼聽：</b>每一行是同一段中文耳語。建議比較「官方 WhisperVC」和兩個「重建版」：字清不清楚、聲調對不對、音色像不像「本人正常聲」、有沒有電子雜音。重建版已做音量正規化，音量差異請忽略。<br>
-<b>重建版</b>：粗 mel = 只用 FastSpeech2 解碼器的粗略頻譜；加流匹配 = 再加上流匹配模型補細節（溫度 0.3，這段的接法還在調）。</div>
-<div class="wrap"><table><tr><th>樣本</th><th class="">耳語原音</th><th class="">本人正常聲<br><small>（標準答案）</small></th><th class="">官方 WhisperVC</th><th class="hl">重建版<br><small>粗 mel</small></th><th class="hl">重建版<br><small>加流匹配</small></th></tr>
-<tr><td>#1<br><small>S0052</small></td><td class=""><audio controls preload="none" src="audio/S0052_MIC_0052_00073_whisper.wav"></audio></td><td class=""><audio controls preload="none" src="audio/S0052_MIC_0052_00073_gt.wav"></audio></td><td class=""><audio controls preload="none" src="audio/S0052_MIC_0052_00073_ours.wav"></audio></td><td class="hl"><audio controls preload="none" src="audio/S0052_MIC_0052_00073_rebuilt_coarse.wav"></audio></td><td class="hl"><audio controls preload="none" src="audio/S0052_MIC_0052_00073_rebuilt_cfm.wav"></audio></td></tr>
-<tr><td>#2<br><small>S0077</small></td><td class=""><audio controls preload="none" src="audio/S0077_MIC_0077_00098_whisper.wav"></audio></td><td class=""><audio controls preload="none" src="audio/S0077_MIC_0077_00098_gt.wav"></audio></td><td class=""><audio controls preload="none" src="audio/S0077_MIC_0077_00098_ours.wav"></audio></td><td class="hl"><audio controls preload="none" src="audio/S0077_MIC_0077_00098_rebuilt_coarse.wav"></audio></td><td class="hl"><audio controls preload="none" src="audio/S0077_MIC_0077_00098_rebuilt_cfm.wav"></audio></td></tr>
-<tr><td>#3<br><small>S0088</small></td><td class=""><audio controls preload="none" src="audio/S0088_MIC_0088_00111_whisper.wav"></audio></td><td class=""><audio controls preload="none" src="audio/S0088_MIC_0088_00111_gt.wav"></audio></td><td class=""><audio controls preload="none" src="audio/S0088_MIC_0088_00111_ours.wav"></audio></td><td class="hl"><audio controls preload="none" src="audio/S0088_MIC_0088_00111_rebuilt_coarse.wav"></audio></td><td class="hl"><audio controls preload="none" src="audio/S0088_MIC_0088_00111_rebuilt_cfm.wav"></audio></td></tr>
-<tr><td>#4<br><small>S0097</small></td><td class=""><audio controls preload="none" src="audio/S0097_MIC_0097_00006_whisper.wav"></audio></td><td class=""><audio controls preload="none" src="audio/S0097_MIC_0097_00006_gt.wav"></audio></td><td class=""><audio controls preload="none" src="audio/S0097_MIC_0097_00006_ours.wav"></audio></td><td class="hl"><audio controls preload="none" src="audio/S0097_MIC_0097_00006_rebuilt_coarse.wav"></audio></td><td class="hl"><audio controls preload="none" src="audio/S0097_MIC_0097_00006_rebuilt_cfm.wav"></audio></td></tr>
-<tr><td>#5<br><small>S0116</small></td><td class=""><audio controls preload="none" src="audio/S0116_MIC_0116_00049_whisper.wav"></audio></td><td class=""><audio controls preload="none" src="audio/S0116_MIC_0116_00049_gt.wav"></audio></td><td class=""><audio controls preload="none" src="audio/S0116_MIC_0116_00049_ours.wav"></audio></td><td class="hl"><audio controls preload="none" src="audio/S0116_MIC_0116_00049_rebuilt_coarse.wav"></audio></td><td class="hl"><audio controls preload="none" src="audio/S0116_MIC_0116_00049_rebuilt_cfm.wav"></audio></td></tr>
-<tr><td>#6<br><small>S0159</small></td><td class=""><audio controls preload="none" src="audio/S0159_MIC_0159_00044_whisper.wav"></audio></td><td class=""><audio controls preload="none" src="audio/S0159_MIC_0159_00044_gt.wav"></audio></td><td class=""><audio controls preload="none" src="audio/S0159_MIC_0159_00044_ours.wav"></audio></td><td class="hl"><audio controls preload="none" src="audio/S0159_MIC_0159_00044_rebuilt_coarse.wav"></audio></td><td class="hl"><audio controls preload="none" src="audio/S0159_MIC_0159_00044_rebuilt_cfm.wav"></audio></td></tr>
-<tr><td>#7<br><small>S0161</small></td><td class=""><audio controls preload="none" src="audio/S0161_MIC_0161_00068_whisper.wav"></audio></td><td class=""><audio controls preload="none" src="audio/S0161_MIC_0161_00068_gt.wav"></audio></td><td class=""><audio controls preload="none" src="audio/S0161_MIC_0161_00068_ours.wav"></audio></td><td class="hl"><audio controls preload="none" src="audio/S0161_MIC_0161_00068_rebuilt_coarse.wav"></audio></td><td class="hl"><audio controls preload="none" src="audio/S0161_MIC_0161_00068_rebuilt_cfm.wav"></audio></td></tr>
-<tr><td>#8<br><small>S0185</small></td><td class=""><audio controls preload="none" src="audio/S0185_MIC_0185_00078_whisper.wav"></audio></td><td class=""><audio controls preload="none" src="audio/S0185_MIC_0185_00078_gt.wav"></audio></td><td class=""><audio controls preload="none" src="audio/S0185_MIC_0185_00078_ours.wav"></audio></td><td class="hl"><audio controls preload="none" src="audio/S0185_MIC_0185_00078_rebuilt_coarse.wav"></audio></td><td class="hl"><audio controls preload="none" src="audio/S0185_MIC_0185_00078_rebuilt_cfm.wav"></audio></td></tr>
-</table></div>
-<footer>
-耳語、正常聲與官方輸出來自 <a href="https://demo-whispervc.github.io/demo-whispervc/">WhisperVC 官方試聽頁</a>（AISHELL6-Whisper 測試集，CC BY-NC-SA 4.0）。
-重建版由 <a href="https://huggingface.co/RaydonLiu/WhisperVC">RaydonLiu/WhisperVC</a> 中文權重（CC BY-NC-SA 4.0）產生，因此同樣以 CC BY-NC-SA 4.0 提供，僅限非商業用途。
-論文：Liu &amp; Li, <a href="https://arxiv.org/abs/2511.01056">arXiv:2511.01056</a>。重建程式見 <a href="https://github.com/kelvin820/whisper2voice-listen">GitHub 倉庫</a>。
-</footer><footer style="margin-top:40px;padding:22px 0 6px;border-top:1px solid #e3e5e8;text-align:center">
-<img src="img/dayday_logo.png" alt="DayDay Inc." style="height:56px;width:auto">
-</footer>
+<h2 style="font-size:19px;margin:26px 0 8px">我們做了什麼</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px">
+<div style="border:1px solid #e3e5e8;border-radius:8px;padding:12px 14px;background:#fff"><div style="font-size:12px;color:#888">1．收音</div><b>自家盒子收耳語</b><p style="font-size:13px;margin:6px 0 0">盒子麥克風收音，藍牙 LC3 16 kHz 傳到手機。錄了同一人 30 句耳語（安靜／咖啡廳噪音）與對應的正常聲，當作評估與訓練資料。</p></div>
+<div style="border:1px solid #e3e5e8;border-radius:8px;padding:12px 14px;background:#fff"><div style="font-size:12px;color:#888">2．評估 WhisperVC</div><b>專用模型，但有外國腔</b><p style="font-size:13px;margin:6px 0 0">依公開權重重建 WhisperVC 推論程式並和官方輸出對照。連正常聲輸入都轉出外國腔，聲調上限太低，CPU 每句約 18 秒。<a href="whispervc.html">WhisperVC 專頁 →</a></p></div>
+<div style="border:1px solid #e3e5e8;border-radius:8px;padding:12px 14px;background:#fff"><div style="font-size:12px;color:#888">3．改用 MeanVC2</div><b>輕量、可串流的變聲模型</b><p style="font-size:13px;margin:6px 0 0">約 1,800 萬參數、120 ms 分段串流、Apache-2.0。正常聲輸入沒有外國腔，耳語輸入也比 WhisperVC 好。<a href="meanvc2.html">MeanVC2 專頁 →</a></p></div>
+<div style="border:1px solid #e3e5e8;border-radius:8px;padding:12px 14px;background:#fff"><div style="font-size:12px;color:#888">4．微調</div><b>讓模型「聽懂」耳語</b><p style="font-size:13px;margin:6px 0 0">關鍵是微調前端的辨識編碼器，再加入 AISHELL6-Whisper 公開語料。字的清楚度大幅改善、音高回到本人音域；聲調起伏偏平仍待解決。<a href="box_ft.html">微調進度與試聽 →</a></p></div>
+</div>
+<h2 style="font-size:19px;margin:26px 0 8px">接下來</h2>
+<ul style="font-size:14px">
+<li><b>比較其他架構再決定微調哪一個</b>：Matcha-TTS 的流匹配解碼器（把文字輸入換成耳語內容特徵）、串流耳語轉換方案，和目前的 MeanVC2 並排評估。</li>
+<li><b>改善聲調</b>：從耳語預測音高曲線，交給生成模型。</li>
+<li><b>上手機、再上盒子</b>：見 <a href="product.html">產品模式</a>。</li>
+</ul>
+<h2 style="font-size:19px;margin:26px 0 8px">所有專頁</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px">
+<a style="border:1px solid #e3e5e8;border-radius:8px;padding:12px 14px;background:#fff;text-decoration:none;color:inherit" href="product.html"><b>產品模式 →</b><div style="font-size:13px;color:#555">盒子＋訂閱、兩階段架構、BLE 模型更新</div></a>
+<a style="border:1px solid #e3e5e8;border-radius:8px;padding:12px 14px;background:#fff;text-decoration:none;color:inherit" href="meanvc2.html"><b>MeanVC2（目前方案）→</b><div style="font-size:13px;color:#555">流程架構、元件說明、與 WhisperVC 對照表</div></a>
+<a style="border:1px solid #e3e5e8;border-radius:8px;padding:12px 14px;background:#fff;text-decoration:none;color:inherit" href="box_ft.html"><b>微調進度 →</b><div style="font-size:13px;color:#555">四個版本試聽、分數、完整技術細節</div></a>
+<a style="border:1px solid #e3e5e8;border-radius:8px;padding:12px 14px;background:#fff;text-decoration:none;color:inherit" href="box.html"><b>盒子耳語 30 句 →</b><div style="font-size:13px;color:#555">MeanVC2（未微調）vs WhisperVC</div></a>
+<a style="border:1px solid #e3e5e8;border-radius:8px;padding:12px 14px;background:#fff;text-decoration:none;color:inherit" href="whispervc.html"><b>WhisperVC 專頁 →</b><div style="font-size:13px;color:#555">重建、流程架構、官方範例對照</div></a>
+</div>
+<footer style="margin-top:40px;padding:22px 0 6px;border-top:1px solid #e3e5e8;text-align:center"><img src="img/dayday_logo.png" alt="DayDay Inc." style="height:56px;width:auto"></footer>
 </body></html>

@@ -4,13 +4,14 @@
 h1{font-size:22px;margin:0 0 8px}h2{font-size:18px;margin:28px 0 8px}.note{background:#f6f7f9;border:1px solid #e3e5e8;border-radius:8px;padding:10px 14px;font-size:14px;margin-bottom:10px}
 .wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:1000px}th,td{padding:5px 7px;border-bottom:1px solid #e5e5e5;font-size:13px;text-align:left;vertical-align:middle}
 th{background:#fafafa;position:sticky;top:0}.hl{background:#eef6ff}audio{width:170px;height:32px}.t{max-width:230px}a{color:#0a58ca}</style></head><body>
+<nav style="font-size:13px;margin:0 0 14px;padding:8px 0;border-bottom:1px solid #e3e5e8"><a href="index.html">首頁</a>　<a href="product.html">產品模式</a>　<a href="meanvc2.html">MeanVC2（目前方案）</a>　<a href="box_ft.html">微調進度</a>　<b>盒子耳語：MeanVC2 vs WhisperVC</b>　<a href="whispervc.html">WhisperVC 專頁</a></nav>
 <h1>盒子耳語轉正常聲：MeanVC2 vs WhisperVC</h1>
 <div class="note">目標：在圖書館、公車、電梯裡用氣音說話，對方聽到的是自然的正常聲。<br>
 輸入：我們的盒子收到的耳語（LC3 16 kHz，未經降噪等處理），同一人錄 30 句，安靜與咖啡廳噪音各一組；「本人正常聲」是同一句的正常說話，當作答案。所有音檔都已調到相同峰值音量。<br>
 <b>WhisperVC</b>：耳語轉正常聲的專用模型（<a href="https://arxiv.org/abs/2511.01056">論文</a>），我們從公開權重重建，CPU 上每句約 18 秒；轉出來有明顯「外國人講中文」的聲調問題，連正常聲輸入也一樣。<br>
 <b>MeanVC2</b>：<a href="https://github.com/ASLP-lab/MeanVC2">ASLP-lab</a> 的輕量串流變聲模型（1800 萬參數，120 ms 分段，Apache-2.0），沒有特別為耳語訓練；CPU 上每句約 2–4 秒。<br>
 <b>建議怎麼聽</b>：先聽藍色「MeanVC2：正常聲輸入」（上限，聲調應該自然），再聽「MeanVC2：耳語輸入」看差多少，最後和 WhisperVC 比。</div>
-<p style="font-size:13px"><a href="box_ft.html"><b>最新：MeanVC2 微調進度 →</b></a>　<a href="index.html">← WhisperVC 官方範例重建試聽</a></p>
+<p style="font-size:13px"><a href="box_ft.html"><b>最新：MeanVC2 微調進度 →</b></a>　<a href="whispervc.html">WhisperVC 專頁</a></p>
 <h2>安靜（盒子，box_quiet）</h2><div class="wrap"><table><tr><th>#</th><th class="t">句子</th><th>耳語原音</th><th>WhisperVC</th><th class=hl>MeanVC2：耳語輸入</th><th class=hl>MeanVC2：正常聲輸入</th><th>本人正常聲（答案）</th></tr>
 <tr><td>s01</td><td class="t">妈妈骑马，马慢，妈妈骂马。</td><td><audio controls preload="none" src="audio/box/box_quiet/s01_whisper.mp3"></audio></td><td><audio controls preload="none" src="audio/box/box_quiet/s01_whispervc.mp3"></audio></td><td><audio controls preload="none" src="audio/box/box_quiet/s01_meanvc2.mp3"></audio></td><td><audio controls preload="none" src="audio/box/normal/s01_meanvc2_normal.mp3"></audio></td><td><audio controls preload="none" src="audio/box/normal/s01_normal.mp3"></audio></td></tr>
 <tr><td>s02</td><td class="t">请问是十四号还是四十号？</td><td><audio controls preload="none" src="audio/box/box_quiet/s02_whisper.mp3"></audio></td><td><audio controls preload="none" src="audio/box/box_quiet/s02_whispervc.mp3"></audio></td><td><audio controls preload="none" src="audio/box/box_quiet/s02_meanvc2.mp3"></audio></td><td><audio controls preload="none" src="audio/box/normal/s02_meanvc2_normal.mp3"></audio></td><td><audio controls preload="none" src="audio/box/normal/s02_normal.mp3"></audio></td></tr>
@@ -75,4 +76,5 @@ th{background:#fafafa;position:sticky;top:0}.hl{background:#eef6ff}audio{width:1
 <tr><td>s29</td><td class="t">从这里到机场大概要多少时间？</td><td><audio controls preload="none" src="audio/box/box_cafe_high/s29_whisper.mp3"></audio></td><td><audio controls preload="none" src="audio/box/box_cafe_high/s29_whispervc.mp3"></audio></td><td><audio controls preload="none" src="audio/box/box_cafe_high/s29_meanvc2.mp3"></audio></td><td><audio controls preload="none" src="audio/box/normal/s29_meanvc2_normal.mp3"></audio></td><td><audio controls preload="none" src="audio/box/normal/s29_normal.mp3"></audio></td></tr>
 <tr><td>s30</td><td class="t">刚才那句话请翻译成英文。</td><td><audio controls preload="none" src="audio/box/box_cafe_high/s30_whisper.mp3"></audio></td><td><audio controls preload="none" src="audio/box/box_cafe_high/s30_whispervc.mp3"></audio></td><td><audio controls preload="none" src="audio/box/box_cafe_high/s30_meanvc2.mp3"></audio></td><td><audio controls preload="none" src="audio/box/normal/s30_meanvc2_normal.mp3"></audio></td><td><audio controls preload="none" src="audio/box/normal/s30_normal.mp3"></audio></td></tr>
 </table></div>
-<p style="font-size:12px;color:#666">WhisperVC 輸出源自 CC BY-NC-SA 4.0 權重，僅限非商業用途。錄音為本人同意下錄製，僅供評估。</p></body></html>
+<p style="font-size:12px;color:#666">WhisperVC 輸出源自 CC BY-NC-SA 4.0 權重，僅限非商業用途。錄音為本人同意下錄製，僅供評估。</p><footer style="margin-top:40px;padding:22px 0 6px;border-top:1px solid #e3e5e8;text-align:center"><img src="img/dayday_logo.png" alt="DayDay Inc." style="height:56px;width:auto"></footer>
+</body></html>

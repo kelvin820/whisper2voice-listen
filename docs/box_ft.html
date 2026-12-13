@@ -4,6 +4,7 @@
 h1{font-size:22px;margin:0 0 8px}h2{font-size:18px;margin:28px 0 8px}.note{background:#f6f7f9;border:1px solid #e3e5e8;border-radius:8px;padding:10px 14px;font-size:14px;margin-bottom:10px}
 .wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:1000px}th,td{padding:5px 7px;border-bottom:1px solid #e5e5e5;font-size:13px;text-align:left;vertical-align:middle}
 th{background:#fafafa}.hl{background:#eef6ff}audio{width:170px;height:32px}.t{max-width:230px}a{color:#0a58ca}td.n{font-variant-numeric:tabular-nums}</style></head><body>
+<nav style="font-size:13px;margin:0 0 14px;padding:8px 0;border-bottom:1px solid #e3e5e8"><a href="index.html">首頁</a>　<a href="product.html">產品模式</a>　<a href="meanvc2.html">MeanVC2（目前方案）</a>　<b>微調進度</b>　<a href="box.html">盒子耳語：MeanVC2 vs WhisperVC</a>　<a href="whispervc.html">WhisperVC 專頁</a></nav>
 <h1>耳語轉正常聲：MeanVC2 微調進度</h1>
 <div class="note">目標：在圖書館、公車、電梯裡用氣音說話，對方聽到的是自然的正常聲。輸入是我們盒子收到的耳語（LC3 16 kHz）。<br>
 這 5 句<b>沒有</b>拿去訓練，是公平測試。所有音檔都已調到相同峰值音量。<br>
@@ -18,7 +19,7 @@ th{background:#fafafa}.hl{background:#eef6ff}audio{width:170px;height:32px}.t{ma
 <tr><td>③ 微調辨識模型</td><td class=n>0.236</td><td class=n>0.324</td><td class=n>~106 Hz</td></tr>
 <tr class=hl><td>④ ③＋AISHELL6</td><td class=n>0.234</td><td class=n>0.304</td><td class=n>~107 Hz</td></tr></table>
 <p style="font-size:12px;color:#666">發音距離：轉換結果與本人正常聲在語音辨識特徵上的差距，越低越接近。</p>
-<p style="font-size:13px"><a href="#tech"><b>微調技術細節 ↓</b></a>　<a href="box.html">← MeanVC2 vs WhisperVC（30 句）</a>　<a href="index.html">WhisperVC 官方範例重建</a></p>
+<p style="font-size:13px"><a href="#tech"><b>微調技術細節 ↓</b></a>　<a href="box.html">← MeanVC2 vs WhisperVC（30 句）</a>　<a href="whispervc.html">WhisperVC 專頁</a></p>
 <h2>安靜耳語</h2><div class="wrap"><table><tr><th>#</th><th class="t">句子</th><th>耳語原音</th><th>① 原版 MeanVC2</th><th>② 微調生成模型</th><th>③ 微調辨識模型（你 25 句）</th><th class=hl>④ ③＋AISHELL6 耳語資料</th><th>本人正常聲（答案）</th></tr>
 <tr><td>s01</td><td class="t">妈妈骑马，马慢，妈妈骂马。</td><td><audio controls preload="none" src="audio/box_ft/box_quiet/s01_whisper.mp3"></audio></td><td><audio controls preload="none" src="audio/box_ft/box_quiet/s01_orig.mp3"></audio></td><td><audio controls preload="none" src="audio/box_ft/box_quiet/s01_ft1.mp3"></audio></td><td><audio controls preload="none" src="audio/box_ft/box_quiet/s01_asr25.mp3"></audio></td><td class=hl><audio controls preload="none" src="audio/box_ft/box_quiet/s01_asr_a6.mp3"></audio></td><td><audio controls preload="none" src="audio/box_ft/normal/s01_normal.mp3"></audio></td></tr>
 <tr><td>s03</td><td class="t">四十四只石狮子是死的。</td><td><audio controls preload="none" src="audio/box_ft/box_quiet/s03_whisper.mp3"></audio></td><td><audio controls preload="none" src="audio/box_ft/box_quiet/s03_orig.mp3"></audio></td><td><audio controls preload="none" src="audio/box_ft/box_quiet/s03_ft1.mp3"></audio></td><td><audio controls preload="none" src="audio/box_ft/box_quiet/s03_asr25.mp3"></audio></td><td class=hl><audio controls preload="none" src="audio/box_ft/box_quiet/s03_asr_a6.mp3"></audio></td><td><audio controls preload="none" src="audio/box_ft/normal/s03_normal.mp3"></audio></td></tr>
@@ -34,7 +35,7 @@ th{background:#fafafa}.hl{background:#eef6ff}audio{width:170px;height:32px}.t{ma
 <tr><td>s21</td><td class="t">帮我订明天下午四点去上海的高铁票。</td><td><audio controls preload="none" src="audio/box_ft/box_cafe_high/s21_whisper.mp3"></audio></td><td><audio controls preload="none" src="audio/box_ft/box_cafe_high/s21_orig.mp3"></audio></td><td><audio controls preload="none" src="audio/box_ft/box_cafe_high/s21_ft1.mp3"></audio></td><td><audio controls preload="none" src="audio/box_ft/box_cafe_high/s21_asr25.mp3"></audio></td><td class=hl><audio controls preload="none" src="audio/box_ft/box_cafe_high/s21_asr_a6.mp3"></audio></td><td><audio controls preload="none" src="audio/box_ft/normal/s21_normal.mp3"></audio></td></tr>
 </table></div>
 <h2 id="tech" style="font-size:20px;margin:36px 0 8px;border-top:1px solid #e3e5e8;padding-top:20px">微調技術細節</h2>
-<p style="font-size:14px">架構總覽見 <a href="index.html">首頁的 MeanVC2 流程圖</a>。以下按時間順序記錄每一步做了什麼、為什麼、結果如何。全部在一台 PC 的 CPU 上完成，沒有用 GPU。</p>
+<p style="font-size:14px">架構總覽見 <a href="meanvc2.html">MeanVC2 專頁的流程圖</a>。以下按時間順序記錄每一步做了什麼、為什麼、結果如何。全部在一台 PC 的 CPU 上完成，沒有用 GPU。</p>
 
 <h3 style="font-size:16px;margin:18px 0 6px">資料</h3>
 <ul style="font-size:14px">
@@ -84,4 +85,5 @@ th{background:#fafafa}.hl{background:#eef6ff}audio{width:170px;height:32px}.t{ma
 <li><b>資料</b>：AISHELL6 訓練集（約 20 小時）還沒用上；也考慮補模擬 LC3 壓縮。</li>
 <li><b>手機即時</b>：架構本來就是 120 ms 串流，接下來要量手機上的延遲與耗電。</li>
 </ul>
-<p style="font-size:12px;color:#666">④ 使用 AISHELL6-Whisper（CC BY-NC-SA 4.0）訓練，僅限非商業研究用途。錄音為本人同意下錄製，僅供評估。模型權重與訓練語料不公開。</p></body></html>
+<p style="font-size:12px;color:#666">④ 使用 AISHELL6-Whisper（CC BY-NC-SA 4.0）訓練，僅限非商業研究用途。錄音為本人同意下錄製，僅供評估。模型權重與訓練語料不公開。</p><footer style="margin-top:40px;padding:22px 0 6px;border-top:1px solid #e3e5e8;text-align:center"><img src="img/dayday_logo.png" alt="DayDay Inc." style="height:56px;width:auto"></footer>
+</body></html>

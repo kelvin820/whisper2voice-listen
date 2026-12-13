@@ -1,0 +1,50 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>產品模式（草案）</title>
+<style>
+body{font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;margin:0 auto;max-width:1180px;padding:20px;color:#222;line-height:1.55}
+h1{font-size:22px;margin:0 0 6px} .sub{color:#555;margin:0 0 18px}
+.note{background:#f6f7f9;border:1px solid #e3e5e8;border-radius:8px;padding:12px 16px;margin:14px 0;font-size:14px}
+table{border-collapse:collapse;width:100%} th,td{padding:6px 8px;border-bottom:1px solid #e5e5e5;text-align:left;vertical-align:middle;font-size:13px}
+th{background:#fafafa;position:sticky;top:0} th.hl,td.hl{background:#fff8e6} audio{width:200px;height:34px}
+.wrap{overflow-x:auto} small{color:#777;font-weight:normal} footer{color:#777;font-size:12px;margin-top:22px}
+</style></head><body>
+<nav style="font-size:13px;margin:0 0 14px;padding:8px 0;border-bottom:1px solid #e3e5e8"><a href="index.html">首頁</a>　<b>產品模式</b>　<a href="meanvc2.html">MeanVC2（目前方案）</a>　<a href="box_ft.html">微調進度</a>　<a href="box.html">盒子耳語：MeanVC2 vs WhisperVC</a>　<a href="whispervc.html">WhisperVC 專頁</a></nav>
+<h1>產品模式（草案）</h1>
+<p class="sub">盒子＋付費訂閱。付費用戶取得兩個功能：<b>Whisper 2 Voice</b>（耳語轉成本人的正常聲）與 <b>Voice Transform</b>（轉成另一個聲音，保護聲紋）。</p>
+<h2 style="font-size:18px;margin:20px 0 8px">參考：Subtle Voicebuds</h2>
+<p style="font-size:14px">Subtle 在 CES 2026 推出 Voicebuds：能收到比耳語還小聲的說話，售價 199 美元，附一年 iOS／Mac App 訂閱（聽寫、AI 對話、語音筆記），之後需續訂。我們的模式相近——<b>硬體負責收音，價值在持續更新的模型與訂閱功能</b>——差別在我們的核心是把耳語轉成「對方聽得到的自然聲音」，用在通話與即時溝通。
+（<a href="https://techcrunch.com/2026/01/04/subtle-releases-ear-buds-with-its-noise-cancelation-models">TechCrunch</a>、<a href="https://www.engadget.com/audio/headphones/subtles-voicebuds-use-ai-to-transcribe-your-words-below-a-whisper-or-in-very-loud-spaces-000000591.html">Engadget</a>）</p>
+<h2 style="font-size:18px;margin:20px 0 8px">兩個付費功能</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px">
+<div style="border:1px solid #e3e5e8;border-radius:8px;padding:12px 14px;background:#fff"><b>Whisper 2 Voice</b><p style="font-size:13px;margin:6px 0 0">在圖書館、公車、電梯、旁邊有人時，用氣音講電話；對方即時聽到清楚、自然、像你本人的聲音。對應影片中的 Private Voice 場景。</p></div>
+<div style="border:1px solid #e3e5e8;border-radius:8px;padding:12px 14px;background:#fff"><b>Voice Transform</b><p style="font-size:13px;margin:6px 0 0">接陌生來電或不想暴露聲紋時，對方聽到自然的聲音，但不是你的。耳語本身幾乎不帶音高等聲紋特徵，比一般變聲更難還原本人聲音。對應 Safe Voice 場景。</p></div>
+</div>
+<h2 style="font-size:18px;margin:20px 0 8px">兩階段架構</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px">
+<div style="border:1px solid #e3e5e8;border-radius:8px;padding:12px 14px;background:#fff"><div style="font-size:12px;color:#888">第一階段（現在 → 近期）</div><b>盒子收音，手機跑模型</b>
+<ul style="font-size:13px;padding-left:18px;margin:6px 0 0">
+<li>現有 ESP32-S3 盒子負責收耳語、藍牙 LC3 傳到手機。ESP32-S3 的算力跑不動轉換模型。</li>
+<li>轉換模型在手機 App 裡執行（目前方案約 5,400 萬參數：辨識編碼器約 3,600 萬＋生成模型約 1,800 萬，另加聲碼器）。</li>
+<li>付費解鎖 Whisper 2 Voice／Voice Transform；BLE 只傳音訊、設定與盒子韌體更新。</li>
+</ul></div>
+<div style="border:1px solid #e3e5e8;border-radius:8px;padding:12px 14px;background:#fff"><div style="font-size:12px;color:#888">第二階段（下一代硬體）</div><b>NPU 盒子在本機轉換，透過 BLE 更新模型</b>
+<ul style="font-size:13px;padding-left:18px;margin:6px 0 0">
+<li>下一代盒子加 NPU，轉換在盒子上完成，延遲更低、不依賴手機算力。</li>
+<li>付費用戶透過 BLE（由手機 App 中轉）收到模型更新與新聲音。</li>
+<li>我們的實驗顯示，個人化只需要更新<b>辨識編碼器</b>這一塊（約 3,600 萬參數），生成模型可以共用；量化成 8 位元約 36 MB。以 BLE 實際約 50–100 KB/s 估算，一次更新約 6–12 分鐘，適合背景傳輸（估算值，未實測）。</li>
+</ul></div>
+</div>
+<h2 style="font-size:18px;margin:20px 0 8px">個人化流程（構想）</h2>
+<ol style="font-size:14px">
+<li>用戶用盒子錄約 30 句：每句耳語一次、正常說話一次（實驗中 25 句就有明顯效果）。</li>
+<li>雲端以「耳語 → 同一句正常聲」配對微調辨識編碼器，並混入公開耳語語料維持泛化。</li>
+<li>新的編碼器推送到手機（第一階段）或經手機以 BLE 送進盒子（第二階段）。</li>
+</ol>
+<h2 style="font-size:18px;margin:20px 0 8px">待確認</h2>
+<ul style="font-size:14px">
+<li>架構還沒定案：MeanVC2、Matcha-TTS 解碼器、串流耳語轉換方案會再比較後決定微調哪一個。</li>
+<li>授權：用 AISHELL6-Whisper（CC BY-NC-SA 4.0）訓練的版本只能做研究；商用需改用可商用語料或自錄資料。</li>
+<li>手機與 NPU 上的實際延遲、耗電、模型大小還沒量。</li>
+</ul>
+<footer style="margin-top:40px;padding:22px 0 6px;border-top:1px solid #e3e5e8;text-align:center"><img src="img/dayday_logo.png" alt="DayDay Inc." style="height:56px;width:auto"></footer>
+</body></html>
