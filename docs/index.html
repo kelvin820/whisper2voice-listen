@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>耳語轉正常語音：WhisperVC 重建試聽</title>
+<title>耳語轉正常語音：技術研究與試聽</title>
 <style>
 body{font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;margin:0 auto;max-width:1180px;padding:20px;color:#222;line-height:1.55}
 h1{font-size:22px;margin:0 0 6px} .sub{color:#555;margin:0 0 18px}
@@ -8,8 +8,8 @@ table{border-collapse:collapse;width:100%} th,td{padding:6px 8px;border-bottom:1
 th{background:#fafafa;position:sticky;top:0} th.hl,td.hl{background:#fff8e6} audio{width:200px;height:34px}
 .wrap{overflow-x:auto} small{color:#777;font-weight:normal} footer{color:#777;font-size:12px;margin-top:22px}
 </style></head><body>
-<h1>耳語轉正常語音：WhisperVC 重建試聽</h1>
-<p class="sub">把小聲的耳語轉成自然的正常說話聲。這頁比較作者官方輸出，和我們依照公開權重自行重建的推論程式。</p>
+<h1>耳語轉正常語音：技術研究與試聽</h1>
+<p class="sub">把小聲的耳語轉成自然的正常說話聲。這頁說明為什麼要做、目前採用的 MeanVC2 方案，以及先前評估的 WhisperVC（含官方輸出與我們重建版的試聽對照）。</p>
 <section style="margin:6px 0 18px">
 <h2 style="font-size:19px;margin:10px 0 6px">為什麼要研究「耳語轉正常聲」：兩個場景</h2>
 <p style="font-size:14px;margin:0 0 10px">下面兩段是 Whispp 公司的產品示意影片（英文字幕），用來說明這類技術要解決的問題。<b>影片不是我們做的</b>；我們研究的是同類技術，目標是在手機上、用我們的盒子做到這兩個場景。</p>
