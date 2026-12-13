@@ -35,6 +35,8 @@ th{background:#fafafa}.hl{background:#eef6ff}audio{width:170px;height:32px}.t{ma
 <tr><td>s21</td><td class="t">帮我订明天下午四点去上海的高铁票。</td><td><audio controls preload="none" src="audio/box_ft/box_cafe_high/s21_whisper.mp3"></audio></td><td><audio controls preload="none" src="audio/box_ft/box_cafe_high/s21_orig.mp3"></audio></td><td><audio controls preload="none" src="audio/box_ft/box_cafe_high/s21_ft1.mp3"></audio></td><td><audio controls preload="none" src="audio/box_ft/box_cafe_high/s21_asr25.mp3"></audio></td><td class=hl><audio controls preload="none" src="audio/box_ft/box_cafe_high/s21_asr_a6.mp3"></audio></td><td><audio controls preload="none" src="audio/box_ft/normal/s21_normal.mp3"></audio></td></tr>
 </table></div>
 <h2 id="tech" style="font-size:20px;margin:36px 0 8px;border-top:1px solid #e3e5e8;padding-top:20px">微調技術細節</h2>
+<div class="note"><b>2026-12-13 音高（聲調）診斷</b>：用 5 句保留句量音高起伏（你本人 5.4 半音）與曲線相關。① 把<b>正常聲</b>送進 MeanVC2，形狀正確（相關 0.82–0.88）但起伏只剩 2.9 半音——<b>DiT 本身把起伏壓成一半</b>；② 耳語輸入時曲線形狀也錯（相關 0.3–0.6），<b>編碼器看不出耳語的聲調</b>。方案 A：用 WORLD 把輸出音高以平均為中心放大，試聽後選定 <b>×1.5</b>（×1.9 過頭），只能補 ①；② 改由「訓練時加聲調分類任務」與「音高預測器」處理，見<a href="models.html">模型探索紀錄</a>待辦。</div>
+
 <p style="font-size:14px">架構總覽見 <a href="meanvc2.html">MeanVC2 專頁的流程圖</a>。以下按時間順序記錄每一步做了什麼、為什麼、結果如何。全部在一台 PC 的 CPU 上完成，沒有用 GPU。</p>
 
 <h3 style="font-size:16px;margin:18px 0 6px">資料</h3>
