@@ -10,6 +10,27 @@ th{background:#fafafa;position:sticky;top:0} th.hl,td.hl{background:#fff8e6} aud
 </style></head><body>
 <h1>耳語轉正常語音：WhisperVC 重建試聽</h1>
 <p class="sub">把小聲的耳語轉成自然的正常說話聲。這頁比較作者官方輸出，和我們依照公開權重自行重建的推論程式。</p>
+<section style="margin:6px 0 18px">
+<h2 style="font-size:19px;margin:10px 0 6px">為什麼要研究「耳語轉正常聲」：兩個場景</h2>
+<p style="font-size:14px;margin:0 0 10px">下面兩段是 Whispp 公司的產品示意影片（英文字幕），用來說明這類技術要解決的問題。<b>影片不是我們做的</b>；我們研究的是同類技術，目標是在手機上、用我們的盒子做到這兩個場景。</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px">
+<div style="border:1px solid #e3e5e8;border-radius:8px;padding:10px 12px">
+<h3 style="font-size:16px;margin:0 0 4px">場景一：隱私通話（Private Voice）</h3>
+<p style="font-size:13px;margin:0 0 8px">旁邊有人、或在圖書館／公車／電梯這種一開口大家都聽得到的地方，卻有一通不能不接、內容又不方便被聽到的電話。用氣音說話，對方即時聽到的是清楚、自然的正常聲。</p>
+<div style="position:relative;padding-top:56.25%"><iframe src="https://drive.google.com/file/d/1SK-Kickpoqs_jOoO70b0LTH0f2pj8s8S/preview" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="autoplay; fullscreen" allowfullscreen loading="lazy" title="Private Voice 示意影片"></iframe></div>
+</div>
+<div style="border:1px solid #e3e5e8;border-radius:8px;padding:10px 12px">
+<h3 style="font-size:16px;margin:0 0 4px">場景二：保護聲紋（Safe Voice）</h3>
+<p style="font-size:13px;margin:0 0 8px">幾秒鐘的錄音就能複製一個人的聲音，詐騙電話可能就是在收集聲紋。接陌生來電時，對方聽到的是自然的聲音，但不是你的聲音；確認對方身分後，再決定要不要用本人聲音。</p>
+<div style="position:relative;padding-top:56.25%"><iframe src="https://drive.google.com/file/d/1Pv1duGgnKaUfJubJt0yHSksSSXjtssXm/preview" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="autoplay; fullscreen" allowfullscreen loading="lazy" title="Safe Voice 示意影片"></iframe></div>
+</div>
+</div>
+<div class="note" style="font-size:13px"><b>和我們的技術的關係：</b>
+場景一＝耳語轉成「本人」的正常聲（本站各試聽頁都是這個）。
+場景二＝耳語轉成「另一個人」的正常聲。我們用的 MeanVC2 本來就是變聲模型，只要換一段目標聲音就能做到；而且耳語本身幾乎不帶音高等聲紋特徵，比一般變聲更不容易洩漏本人聲音。<br>
+<b>目前進度：</b>字的清楚度已經大幅改善，聲調起伏偏平還要解決；之後的目標是在手機上即時執行。</div>
+<p style="font-size:11px;color:#888;margin:4px 0 0">影片版權屬 Whispp，僅嵌入（從 Google Drive 播放）作技術說明用途，本站未複製或修改影片。</p>
+</section>
 <p style="background:#eef6ff;border:1px solid #b9d7ff;border-radius:8px;padding:8px 12px;font-size:15px"><b>最新：</b><a href="box_ft.html">MeanVC2 微調進度（5 句保留句，四個版本對照）→</a></p>
 <p style="background:#eef6ff;border:1px solid #b9d7ff;border-radius:8px;padding:8px 12px;font-size:15px"><b>先前：</b><a href="box.html">我們盒子收的耳語：MeanVC2 vs WhisperVC 對照試聽 →</a></p>
 <div class="note"><b>怎麼聽：</b>每一行是同一段中文耳語。建議比較「官方 WhisperVC」和兩個「重建版」：字清不清楚、聲調對不對、音色像不像「本人正常聲」、有沒有電子雜音。重建版已做音量正規化，音量差異請忽略。<br>
