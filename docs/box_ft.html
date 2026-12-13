@@ -18,7 +18,7 @@ th{background:#fafafa}.hl{background:#eef6ff}audio{width:170px;height:32px}.t{ma
 <tr><td>③ 微調辨識模型</td><td class=n>0.236</td><td class=n>0.324</td><td class=n>~106 Hz</td></tr>
 <tr class=hl><td>④ ③＋AISHELL6</td><td class=n>0.234</td><td class=n>0.304</td><td class=n>~107 Hz</td></tr></table>
 <p style="font-size:12px;color:#666">發音距離：轉換結果與本人正常聲在語音辨識特徵上的差距，越低越接近。</p>
-<p style="font-size:13px"><a href="box.html">← MeanVC2 vs WhisperVC（30 句）</a>　<a href="index.html">WhisperVC 官方範例重建</a></p>
+<p style="font-size:13px"><a href="#tech"><b>微調技術細節 ↓</b></a>　<a href="box.html">← MeanVC2 vs WhisperVC（30 句）</a>　<a href="index.html">WhisperVC 官方範例重建</a></p>
 <h2>安靜耳語</h2><div class="wrap"><table><tr><th>#</th><th class="t">句子</th><th>耳語原音</th><th>① 原版 MeanVC2</th><th>② 微調生成模型</th><th>③ 微調辨識模型（你 25 句）</th><th class=hl>④ ③＋AISHELL6 耳語資料</th><th>本人正常聲（答案）</th></tr>
 <tr><td>s01</td><td class="t">妈妈骑马，马慢，妈妈骂马。</td><td><audio controls preload="none" src="audio/box_ft/box_quiet/s01_whisper.mp3"></audio></td><td><audio controls preload="none" src="audio/box_ft/box_quiet/s01_orig.mp3"></audio></td><td><audio controls preload="none" src="audio/box_ft/box_quiet/s01_ft1.mp3"></audio></td><td><audio controls preload="none" src="audio/box_ft/box_quiet/s01_asr25.mp3"></audio></td><td class=hl><audio controls preload="none" src="audio/box_ft/box_quiet/s01_asr_a6.mp3"></audio></td><td><audio controls preload="none" src="audio/box_ft/normal/s01_normal.mp3"></audio></td></tr>
 <tr><td>s03</td><td class="t">四十四只石狮子是死的。</td><td><audio controls preload="none" src="audio/box_ft/box_quiet/s03_whisper.mp3"></audio></td><td><audio controls preload="none" src="audio/box_ft/box_quiet/s03_orig.mp3"></audio></td><td><audio controls preload="none" src="audio/box_ft/box_quiet/s03_ft1.mp3"></audio></td><td><audio controls preload="none" src="audio/box_ft/box_quiet/s03_asr25.mp3"></audio></td><td class=hl><audio controls preload="none" src="audio/box_ft/box_quiet/s03_asr_a6.mp3"></audio></td><td><audio controls preload="none" src="audio/box_ft/normal/s03_normal.mp3"></audio></td></tr>
@@ -33,4 +33,55 @@ th{background:#fafafa}.hl{background:#eef6ff}audio{width:170px;height:32px}.t{ma
 <tr><td>s15</td><td class="t">我的验证码是七九二零五一。</td><td><audio controls preload="none" src="audio/box_ft/box_cafe_high/s15_whisper.mp3"></audio></td><td><audio controls preload="none" src="audio/box_ft/box_cafe_high/s15_orig.mp3"></audio></td><td><audio controls preload="none" src="audio/box_ft/box_cafe_high/s15_ft1.mp3"></audio></td><td><audio controls preload="none" src="audio/box_ft/box_cafe_high/s15_asr25.mp3"></audio></td><td class=hl><audio controls preload="none" src="audio/box_ft/box_cafe_high/s15_asr_a6.mp3"></audio></td><td><audio controls preload="none" src="audio/box_ft/normal/s15_normal.mp3"></audio></td></tr>
 <tr><td>s21</td><td class="t">帮我订明天下午四点去上海的高铁票。</td><td><audio controls preload="none" src="audio/box_ft/box_cafe_high/s21_whisper.mp3"></audio></td><td><audio controls preload="none" src="audio/box_ft/box_cafe_high/s21_orig.mp3"></audio></td><td><audio controls preload="none" src="audio/box_ft/box_cafe_high/s21_ft1.mp3"></audio></td><td><audio controls preload="none" src="audio/box_ft/box_cafe_high/s21_asr25.mp3"></audio></td><td class=hl><audio controls preload="none" src="audio/box_ft/box_cafe_high/s21_asr_a6.mp3"></audio></td><td><audio controls preload="none" src="audio/box_ft/normal/s21_normal.mp3"></audio></td></tr>
 </table></div>
+<h2 id="tech" style="font-size:20px;margin:36px 0 8px;border-top:1px solid #e3e5e8;padding-top:20px">微調技術細節</h2>
+<p style="font-size:14px">架構總覽見 <a href="index.html">首頁的 MeanVC2 流程圖</a>。以下按時間順序記錄每一步做了什麼、為什麼、結果如何。全部在一台 PC 的 CPU 上完成，沒有用 GPU。</p>
+
+<h3 style="font-size:16px;margin:18px 0 6px">資料</h3>
+<ul style="font-size:14px">
+<li><b>自錄配對</b>：同一人 30 句中文，每句錄三種：盒子收的安靜耳語、盒子收的咖啡廳噪音中耳語、盒子收的正常說話（LC3 16 kHz）。另錄一段約 30 秒的自由說話當「目標音色」。</li>
+<li><b>切分</b>：25 句訓練，5 句（s01、s03、s07、s15、s21）完全不參與訓練，本頁試聽與分數都用這 5 句。</li>
+<li><b>對齊</b>：耳語和正常聲語速不同，用 DTW（動態時間校正）在內容特徵上以餘弦距離對齊，把每一格耳語對到正常聲的對應位置。</li>
+</ul>
+
+<h3 style="font-size:16px;margin:18px 0 6px">評估指標</h3>
+<ul style="font-size:14px">
+<li><b>發音距離</b>：把輸出再丟回原版辨識編碼器，取內容特徵，和本人同一句正常聲的內容特徵做 DTW，平均餘弦距離。越低代表發音越接近。參考：本人正常聲輸入轉出來約 0.08–0.09。</li>
+<li><b>音色相似度</b>：ECAPA 說話者向量與目標音色的餘弦相似度。</li>
+<li><b>音高中位數／起伏</b>：pyin 抽基頻。本人正常說話中位約 109 Hz，起伏（標準差）約 5.6 個半音。起伏太小＝聲調平，聽起來像外國人講中文。</li>
+</ul>
+
+<h3 style="font-size:16px;margin:18px 0 6px">② 微調生成模型（DiT）</h3>
+<ul style="font-size:14px">
+<li>想法：讓生成模型學會「拿到耳語的內容特徵，也能畫出正常聲的頻譜」。</li>
+<li>做法：輸入＝耳語內容特徵（對齊到正常聲時間軸），目標＝本人正常聲的 mel 頻譜；另外混入「正常聲→正常聲」重建樣本，避免忘掉原本能力。</li>
+<li>訓練：沿用 MeanVC2 的 MeanFlow 損失（flow ratio 0.75、CFG 機率 0.2、CFG scale 2.0、時間取樣 lognorm(−0.4, 1.0)），AdamW、學習率 2×10⁻⁵、前 50 步暖身、batch 4、隨機切 6.4 秒、梯度裁剪 1.0。試了 200／400／800 步，聽感 400 步最好（CPU 約 8 分鐘）。</li>
+<li>結果：從「幾乎沒有聲音」變成有聲音（有聲比例 26% → 69%），但字仍含糊、音調偏高（約 120 Hz）。</li>
+<li>發現一：盒子錄的正常聲頻譜亮度上限只有約 0.45，原版模型輸出約 0.9，等於在教模型產生悶悶的聲音。改用原版模型自己「正常聲→正常聲」的輸出當目標（蒸餾），音高回到 109–112 Hz，但字的清楚度沒變。</li>
+<li>發現二：我們懷疑是耳語的高頻在作怪，實測正好相反：把耳語 4 kHz 以上濾掉，發音距離從 0.31 惡化到 0.68；音量正規化、去加重、比照正常聲頻譜等化也都沒幫助。耳語辨字靠的就是高頻。</li>
+</ul>
+
+<h3 style="font-size:16px;margin:18px 0 6px">③ 微調辨識編碼器（關鍵一步）</h3>
+<ul style="font-size:14px">
+<li>診斷：正常聲進編碼器，內容特徵和答案的距離約 0.08；耳語進去變成 0.33（咖啡廳 0.40）。內容在第一步就丟了，後面生成模型再怎麼訓練也補不回來。</li>
+<li>做法：直接訓練 Fast-U2++ 的編碼器（約 3,600 萬參數；解碼器與 CTC 頭凍結），目標是「耳語進去的內容特徵＝同一句正常聲進原版編碼器的內容特徵」。</li>
+<li>損失：在 DTW 對齊的每一格上算 L1 距離，加 0.1 倍的 KL 散度（兩者經凍結 CTC 頭得到的 7,832 類字元機率分布），讓它不只特徵接近、連「辨識成哪個字」也接近。另外加「正常聲→自己」的恆等樣本，確保正常聲不受影響。</li>
+<li>訓練：AdamW、學習率 2×10⁻⁵、30 步暖身、batch 4、隨機音量 ±6 dB、梯度裁剪 1.0；編碼器以串流方式逐段前向（和推論時一致）。300 步，CPU 約 1 小時。</li>
+<li>結果：編碼器層的距離安靜 0.333 → 0.199、咖啡廳 0.403 → 0.256，正常聲仍約 0.006（幾乎不變）。轉換後的發音距離安靜 0.288 → 0.236、咖啡廳 0.383 → 0.324，音高約 106 Hz。</li>
+<li>有趣的是：編碼器修好後，<b>原版生成模型不用微調</b>聽起來最好（勝過搭配 ② 或蒸餾後的生成模型）。也就是說，只要把耳語「聽成」正常聲，原版模型自然會產生正常的聲音。之後換使用者，理論上只需調整這一小塊。</li>
+</ul>
+
+<h3 style="font-size:16px;margin:18px 0 6px">④ 加入 AISHELL6-Whisper 公開語料</h3>
+<ul style="font-size:14px">
+<li>語料：<a href="https://huggingface.co/datasets/SMIIP-lab/AISHELL6-Whisper">AISHELL6-Whisper</a>（CC BY-NC-SA 4.0，研究用途申請取得），錄音室 48 kHz 收音，耳語／正常聲逐句配對。這次只用驗證集：29 人、3,495 組，其中 26 人 3,122 組訓練、3 人當測試。</li>
+<li>盒子通道模擬（錄音室聲音太乾淨，要做得像盒子收到的）：用長時頻譜比例設計 FIR 等化器套上盒子麥克風頻響；音量隨機落在 −45 到 −33 dBFS；混入盒子實際錄到的底噪（安靜，SNR 15–35 dB）或咖啡廳噪音（SNR 5–15 dB）。藍牙 LC3 壓縮這次沒有模擬。</li>
+<li>訓練：從原版編碼器開始，每批一半 AISHELL、一半自錄樣本，對齊在訓練中即時計算，其餘設定同 ③。共 1,200 步（CPU 約 5 小時），選用第 900 步。</li>
+<li>結果：編碼器層距離安靜 0.182、咖啡廳 0.233（比 ③ 再好一些），對沒見過的別人耳語從 0.47 降到 0.27，泛化明顯。轉換後發音距離安靜 0.234、咖啡廳 0.304，咖啡廳下字再清楚一點；但聲調起伏變得更平（約 1.9–2.3 個半音）。推測是 AISHELL 的語句多是一字一字唸的詩句，語調本來就平。</li>
+</ul>
+
+<h3 style="font-size:16px;margin:18px 0 6px">還沒解決與下一步</h3>
+<ul style="font-size:14px">
+<li><b>聲調偏平</b>：耳語沒有聲帶振動，不帶音高資訊；內容特徵本身也不太攜帶聲調。只改辨識編碼器能讓字清楚，救不回聲調。下一步考慮另外訓練一個小模型，從耳語直接預測音高曲線，再交給生成模型。</li>
+<li><b>資料</b>：AISHELL6 訓練集（約 20 小時）還沒用上；也考慮補模擬 LC3 壓縮。</li>
+<li><b>手機即時</b>：架構本來就是 120 ms 串流，接下來要量手機上的延遲與耗電。</li>
+</ul>
 <p style="font-size:12px;color:#666">④ 使用 AISHELL6-Whisper（CC BY-NC-SA 4.0）訓練，僅限非商業研究用途。錄音為本人同意下錄製，僅供評估。模型權重與訓練語料不公開。</p></body></html>

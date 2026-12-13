@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 560" role="img" font-family="system-ui,-apple-system,'Noto Sans TC','Microsoft JhengHei',sans-serif">
+<title>MeanVC2 推論流程（標示我們微調的部分）</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#5F5E5A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<style>.t{font-size:14px;font-weight:500;text-anchor:middle;dominant-baseline:central}.s{font-size:12px;text-anchor:middle;dominant-baseline:central}.l{font-size:12px;fill:#5F5E5A;dominant-baseline:central}.a{stroke:#5F5E5A;stroke-width:1.2;fill:none;marker-end:url(#ar)}</style>
+<rect x="110" y="30" width="340" height="56" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.8"/><text x="280" y="49" class="t" fill="#444441">耳語錄音</text><text x="280" y="69" class="s" fill="#5F5E5A">16 kHz，來自盒子（LC3）</text>
+<line x1="280" y1="88" x2="280" y2="106" class="a"/>
+<rect x="110" y="110" width="340" height="56" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="2.2"/><text x="280" y="129" class="t" fill="#3C3489">Fast-U2++ 串流辨識編碼器</text><text x="280" y="149" class="s" fill="#534AB7">聽懂說了什麼；每 40 ms 一格 256 維特徵</text>
+<rect x="352" y="99" width="104" height="20" rx="10" fill="#E09F3E"/><text x="404" y="109" class="s" fill="#fff" style="font-weight:600">★ 我們微調這裡</text>
+<line x1="280" y1="168" x2="280" y2="186" class="a"/>
+<rect x="110" y="190" width="340" height="56" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/><text x="280" y="209" class="t" fill="#3C3489">內插 ×4</text><text x="280" y="229" class="s" fill="#534AB7">40 ms 一格 → 10 ms 一格</text>
+<line x1="280" y1="248" x2="280" y2="266" class="a"/>
+<rect x="110" y="270" width="340" height="56" rx="8" fill="#FAECE7" stroke="#993C1D" stroke-width="0.8"/><text x="280" y="289" class="t" fill="#712B13">DiT 串流生成模型（MeanFlow）</text><text x="280" y="309" class="s" fill="#993C1D">每 120 ms 一段＋40 ms 前瞻，3 步生成 mel</text>
+<line x1="280" y1="328" x2="280" y2="346" class="a"/>
+<rect x="110" y="350" width="340" height="56" rx="8" fill="#FAECE7" stroke="#993C1D" stroke-width="0.8"/><text x="280" y="369" class="t" fill="#712B13">Vocos 聲碼器</text><text x="280" y="389" class="s" fill="#993C1D">mel 頻譜 → 16 kHz 聲音</text>
+<line x1="280" y1="408" x2="280" y2="426" class="a"/>
+<rect x="110" y="430" width="340" height="44" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.8"/><text x="280" y="452" class="t" fill="#444441">正常說話聲</text>
+<rect x="490" y="270" width="170" height="70" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.8"/><text x="575" y="288" class="t" fill="#444441">目標音色</text><text x="575" y="308" class="s" fill="#5F5E5A">WavLM-Large＋ECAPA</text><text x="575" y="325" class="s" fill="#5F5E5A">256 維向量（一段正常聲）</text>
+<path d="M490 305 L454 305" class="a"/>
+<rect x="110" y="500" width="14" height="14" rx="3" fill="#EEEDFE" stroke="#534AB7"/><text x="132" y="507" class="l">理解內容</text><rect x="230" y="500" width="14" height="14" rx="3" fill="#FAECE7" stroke="#993C1D"/><text x="252" y="507" class="l">產生聲音</text>
+</svg>
