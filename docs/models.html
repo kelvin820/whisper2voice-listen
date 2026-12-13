@@ -19,7 +19,7 @@ th{background:#fafafa;position:sticky;top:0} th.hl,td.hl{background:#fff8e6} aud
 <tr><td><b>WhisperVC</b></td><td><span class="tag t-test">已實測</span><span class="tag t-drop">不採用</span></td><td>2025，Duke Kunshan</td><td>權重有，CC BY-NC-SA</td><td class=n>否，CPU 每句約 18 秒</td><td class=y>是</td><td class=y>是</td><td class=n>否</td><td>連正常聲輸入都有外國腔</td></tr>
 <tr><td><b>WESPER</b></td><td><span class="tag t-sur">文獻調研</span></td><td>2023，東京大學（CHI）</td><td class=y>有，MIT，權重可下載</td><td class=n>否（錄完整段再轉）</td><td class=n>否（英文 HuBERT）</td><td class=n>否（固定英文女聲）</td><td>—</td><td>經典對照組，產品不適用</td></tr>
 <tr><td><b>DistillW2N</b></td><td><span class="tag t-sur">文獻調研</span></td><td>2025，ICASSP</td><td>程式 MIT；權重連結失效</td><td>程式有因果選項，未標延遲</td><td class=n>否</td><td class=y>是</td><td>需重訓</td><td>輕量但真實耳語效果差</td></tr>
-<tr><td><b>FlowW2N</b></td><td><span class="tag t-sur">文獻調研</span></td><td>2026，Samsung</td><td class=n>無</td><td class=n>未提</td><td class=n>否</td><td class=y>是</td><td class=n>否</td><td>借用「合成假耳語」做法</td></tr>
+<tr><td><b>FlowW2N</b></td><td><span class="tag t-sur">文獻調研</span></td><td>2026，Samsung</td><td>第三方重現程式，無授權、無權重</td><td class=n>未提</td><td class=n>否</td><td class=y>是</td><td class=n>否</td><td>借用「合成假耳語」做法</td></tr>
 <tr><td><b>WhisperVC-AV</b></td><td><span class="tag t-sur">文獻調研</span></td><td>2026，Duke Kunshan 等</td><td class=n>無</td><td class=n>否</td><td class=y>是</td><td class=y>是</td><td class=n>否</td><td>借用「小型修補模組」做法</td></tr>
 <tr><td><b>Matcha-TTS 解碼器</b></td><td><span class="tag t-drop">不採用</span></td><td>2024，KTH</td><td>有，MIT（TTS 用）</td><td>需改造</td><td>需重訓</td><td class=y>是</td><td class=n>否</td><td>要從頭訓練、需 GPU，暫不做</td></tr>
 <tr><td><b>whisper-streaming-vc</b></td><td><span class="tag t-sur">文獻調研</span></td><td>—</td><td>找不到</td><td>—</td><td>—</td><td>—</td><td>—</td><td>未找到同名專案，待補連結</td></tr>
@@ -51,10 +51,11 @@ th{background:#fafafa;position:sticky;top:0} th.hl,td.hl{background:#fff8e6} aud
 <li><b>優點</b>：強調輕量、一次樣本（one-shot）轉成目標聲音。</li>
 <li><b>缺點</b>：README 指向的權重資料夾已 404，需自行訓練；英文 LibriTTS 訓練、聲碼器資料不到 100 小時；FlowW2N 論文在真實耳語上量到字錯率超過 100%（改良版約 37%）。</li></ul></div>
 
-<div class="m" id="floww2n"><h3>FlowW2N<span class="tag t-sur">文獻調研</span></h3><div class="k">Samsung R&amp;D UK／Samsung MX・<a href="https://arxiv.org/abs/2603.04296">arXiv 2603.04296</a>（投 ICASSP 2027）・無公開程式</div>
+<div class="m" id="floww2n"><h3>FlowW2N<span class="tag t-sur">文獻調研</span></h3><div class="k">Samsung R&amp;D UK／Samsung MX・<a href="https://arxiv.org/abs/2603.04296">arXiv 2603.04296</a>（投 ICASSP 2027）・官方無程式；第三方重現 <a href="https://github.com/ayutaz/FlowW2N">ayutaz/FlowW2N</a></div>
 <ul><li><b>架構</b>：Whisper Base 第 5 層內容特徵（交叉注意力）＋ECAPA 音色 → 24 層 DiT 流匹配（10 步）→ VAE 解碼器出波形。</li>
 <li><b>關鍵做法</b>：<b>完全不用真實耳語配對</b>，用 4 種訊號處理把正常聲做成假耳語（LPC 去聲帶等），配對天生對齊。英文 CHAINS／wTIMIT 字錯率比先前方法低 26–46%。</li>
-<li><b>缺點</b>：無程式／權重；英文；未談串流與延遲；需 GPU 訓練。</li>
+<li><b>缺點</b>：官方無程式／權重；英文；未談串流與延遲；需 GPU 訓練。</li>
+<li><b>第三方重現（<a href="https://github.com/ayutaz/FlowW2N">ayutaz/FlowW2N</a>，2026-12-13 查）</b>：非 Samsung 官方，個人開發者的 PyTorch 重現，另加日文支援與 Heun 解算器，有 86 個測試。模型規模：DiT 約 2.05 億、VAE 約 4,000 萬、Whisper Base 編碼器 7,400 萬（凍結）、ECAPA 約 600 萬參數。<b>沒有釋出訓練好的權重</b>，要自己用 GPU 兩階段訓練（VAE → DiT）；<b>沒有授權條款</b>，依著作權預設不能直接複製使用其程式碼，只能參考；Whisper 編碼器以 30 秒視窗整段處理，不是串流，模型也太大，不適合手機 100 ms。</li>
 <li><b>可借用</b>：用中文正常聲大量合成假耳語，擴充我們辨識編碼器的訓練資料（CPU 可做）。</li></ul></div>
 
 <div class="m" id="whispervc-av"><h3>WhisperVC-AV<span class="tag t-sur">文獻調研</span></h3><div class="k">Yin、Liu、Li（Duke Kunshan、JHU、武漢大學、港中深）・<a href="https://arxiv.org/abs/2609.32843">arXiv 2609.32843</a>（投 ICASSP 2027）・無公開程式</div>
