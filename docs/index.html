@@ -8,7 +8,7 @@ table{border-collapse:collapse;width:100%} th,td{padding:6px 8px;border-bottom:1
 th{background:#fafafa;position:sticky;top:0} th.hl,td.hl{background:#fff8e6} audio{width:200px;height:34px}
 .wrap{overflow-x:auto} small{color:#777;font-weight:normal} footer{color:#777;font-size:12px;margin-top:22px}
 </style></head><body>
-<nav style="font-size:13px;margin:0 0 14px;padding:8px 0;border-bottom:1px solid #e3e5e8"><b>首頁</b>　<a href="product.html">產品模式</a>　<a href="meanvc2.html">MeanVC2（目前方案）</a>　<a href="box_ft.html">微調進度</a>　<a href="box.html">盒子耳語：MeanVC2 vs WhisperVC</a>　<a href="whispervc.html">WhisperVC 專頁</a></nav>
+<nav style="font-size:13px;margin:0 0 14px;padding:8px 0;border-bottom:1px solid #e3e5e8"><b>首頁</b>　<a href="models.html">模型探索紀錄</a>　<a href="product.html">產品模式</a>　<a href="meanvc2.html">MeanVC2（目前方案）</a>　<a href="box_ft.html">微調進度</a>　<a href="box.html">盒子耳語：MeanVC2 vs WhisperVC</a>　<a href="whispervc.html">WhisperVC 專頁</a></nav>
 <h1>耳語轉正常語音：技術研究</h1>
 <p class="sub">用氣音小聲說話，對方聽到的是清楚、自然的正常聲。這頁說明為什麼要做、我們做了什麼，細節與試聽在各專頁。</p>
 <section style="margin:6px 0 18px">
@@ -41,12 +41,25 @@ th{background:#fafafa;position:sticky;top:0} th.hl,td.hl{background:#fff8e6} aud
 </div>
 <h2 style="font-size:19px;margin:26px 0 8px">接下來</h2>
 <ul style="font-size:14px">
-<li><b>比較其他架構再決定微調哪一個</b>：Matcha-TTS 的流匹配解碼器（把文字輸入換成耳語內容特徵）、串流耳語轉換方案，和目前的 MeanVC2 並排評估。</li>
+<li><b>架構比較</b>：已調研 WESPER、DistillW2N、FlowW2N、WhisperVC-AV、Matcha-TTS（見<a href="models.html">模型探索紀錄</a>），目前維持 MeanVC2，改 40 ms 版以達 100 ms 延遲，並借用其他方案的做法。</li>
 <li><b>改善聲調</b>：從耳語預測音高曲線，交給生成模型。</li>
 <li><b>上手機、再上盒子</b>：見 <a href="product.html">產品模式</a>。</li>
 </ul>
+<h2 style="font-size:19px;margin:26px 0 8px">模型探索紀錄</h2>
+<p style="font-size:14px;margin:0 0 8px">看過、試過的方案。篩選條件：不需 GPU、串流延遲 100 ms、中文、能轉成本人聲音。完整優缺點見 <a href="models.html"><b>模型探索紀錄 →</b></a></p>
+<div class="wrap"><table>
+<tr><th>方案</th><th>狀態</th><th>結論</th></tr>
+<tr><td><a href="models.html#meanvc2">MeanVC2</a></td><td>採用中</td><td>串流、輕量、中文；微調辨識編碼器後字清楚，聲調仍偏平；需改 40 ms 版達 100 ms</td></tr>
+<tr><td><a href="models.html#whispervc">WhisperVC</a></td><td>已實測，不採用</td><td>中文專用，但有外國腔、不能串流、CPU 每句 18 秒</td></tr>
+<tr><td><a href="models.html#wesper">WESPER</a></td><td>調研</td><td>經典開源（MIT），但英文、輸出固定女聲、非串流</td></tr>
+<tr><td><a href="models.html#distillw2n">DistillW2N</a></td><td>調研</td><td>輕量開源，權重已失效，真實耳語效果差</td></tr>
+<tr><td><a href="models.html#floww2n">FlowW2N</a></td><td>調研</td><td>無程式；借用「從正常聲合成假耳語」</td></tr>
+<tr><td><a href="models.html#whispervc-av">WhisperVC-AV</a></td><td>調研</td><td>無程式；借用「凍結大模型＋小修補模組」</td></tr>
+<tr><td><a href="models.html#matcha">Matcha-TTS 解碼器</a></td><td>不採用</td><td>需 GPU 從頭訓練</td></tr>
+</table></div>
 <h2 style="font-size:19px;margin:26px 0 8px">所有專頁</h2>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px">
+<a style="border:1px solid #e3e5e8;border-radius:8px;padding:12px 14px;background:#fff;text-decoration:none;color:inherit" href="models.html"><b>模型探索紀錄 →</b><div style="font-size:13px;color:#555">所有看過、試過的模型與優缺點、商業參考、資料集、待辦</div></a>
 <a style="border:1px solid #e3e5e8;border-radius:8px;padding:12px 14px;background:#fff;text-decoration:none;color:inherit" href="product.html"><b>產品模式 →</b><div style="font-size:13px;color:#555">盒子＋訂閱、兩階段架構、BLE 模型更新</div></a>
 <a style="border:1px solid #e3e5e8;border-radius:8px;padding:12px 14px;background:#fff;text-decoration:none;color:inherit" href="meanvc2.html"><b>MeanVC2（目前方案）→</b><div style="font-size:13px;color:#555">流程架構、元件說明、與 WhisperVC 對照表</div></a>
 <a style="border:1px solid #e3e5e8;border-radius:8px;padding:12px 14px;background:#fff;text-decoration:none;color:inherit" href="box_ft.html"><b>微調進度 →</b><div style="font-size:13px;color:#555">四個版本試聽、分數、完整技術細節</div></a>

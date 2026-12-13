@@ -8,7 +8,7 @@ table{border-collapse:collapse;width:100%} th,td{padding:6px 8px;border-bottom:1
 th{background:#fafafa;position:sticky;top:0} th.hl,td.hl{background:#fff8e6} audio{width:200px;height:34px}
 .wrap{overflow-x:auto} small{color:#777;font-weight:normal} footer{color:#777;font-size:12px;margin-top:22px}
 </style></head><body>
-<nav style="font-size:13px;margin:0 0 14px;padding:8px 0;border-bottom:1px solid #e3e5e8"><a href="index.html">首頁</a>　<a href="product.html">產品模式</a>　<b>MeanVC2（目前方案）</b>　<a href="box_ft.html">微調進度</a>　<a href="box.html">盒子耳語：MeanVC2 vs WhisperVC</a>　<a href="whispervc.html">WhisperVC 專頁</a></nav>
+<nav style="font-size:13px;margin:0 0 14px;padding:8px 0;border-bottom:1px solid #e3e5e8"><a href="index.html">首頁</a>　<a href="models.html">模型探索紀錄</a>　<a href="product.html">產品模式</a>　<b>MeanVC2（目前方案）</b>　<a href="box_ft.html">微調進度</a>　<a href="box.html">盒子耳語：MeanVC2 vs WhisperVC</a>　<a href="whispervc.html">WhisperVC 專頁</a></nav>
 <h1>MeanVC2：目前採用的方案</h1>
 <h2 style="font-size:18px;margin:16px 0 8px">流程架構</h2>
 <p style="margin:0 0 10px">WhisperVC 連「正常聲輸入」都會轉出外國腔，聲調上限太低，所以我們改用 <a href="https://github.com/ASLP-lab/MeanVC2">MeanVC2</a>（ASLP-lab，Apache-2.0）。它原本是一般的<b>即時串流變聲</b>模型，並非為耳語設計，但架構小、延遲低，適合之後搬到手機。一樣分成「理解內容」和「產生聲音」兩段；我們只改了前半段的辨識編碼器（橘色標籤），詳細過程見 <a href="box_ft.html#tech">微調技術細節</a>。</p>

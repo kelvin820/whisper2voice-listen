@@ -1,0 +1,92 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>模型探索紀錄</title>
+<style>
+body{font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;margin:0 auto;max-width:1180px;padding:20px;color:#222;line-height:1.55}
+h1{font-size:22px;margin:0 0 6px} .sub{color:#555;margin:0 0 18px}
+.note{background:#f6f7f9;border:1px solid #e3e5e8;border-radius:8px;padding:12px 16px;margin:14px 0;font-size:14px}
+table{border-collapse:collapse;width:100%} th,td{padding:6px 8px;border-bottom:1px solid #e5e5e5;text-align:left;vertical-align:middle;font-size:13px}
+th{background:#fafafa;position:sticky;top:0} th.hl,td.hl{background:#fff8e6} audio{width:200px;height:34px}
+.wrap{overflow-x:auto} small{color:#777;font-weight:normal} footer{color:#777;font-size:12px;margin-top:22px}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:9px;margin-left:6px;vertical-align:middle}.t-use{background:#dff3e4;color:#17643a}.t-test{background:#e8eefc;color:#2a4a9a}.t-sur{background:#f1efe8;color:#5f5e5a}.t-drop{background:#fbe9e7;color:#8a2c1a}.m{border:1px solid #e3e5e8;border-radius:8px;padding:12px 16px;margin:12px 0}.m h3{font-size:16px;margin:0 0 4px}.m .k{font-size:13px;color:#555}.m ul{font-size:13.5px;margin:6px 0 0;padding-left:20px}td.y{color:#17643a}td.n{color:#8a2c1a}</style></head><body>
+<nav style="font-size:13px;margin:0 0 14px;padding:8px 0;border-bottom:1px solid #e3e5e8"><a href="index.html">首頁</a>　<b>模型探索紀錄</b>　<a href="product.html">產品模式</a>　<a href="meanvc2.html">MeanVC2（目前方案）</a>　<a href="box_ft.html">微調進度</a>　<a href="box.html">盒子耳語：MeanVC2 vs WhisperVC</a>　<a href="whispervc.html">WhisperVC 專頁</a></nav>
+<h1>模型探索紀錄</h1>
+<p class="sub">所有看過、試過的耳語轉正常聲方案與相關參考，集中記錄在這裡，方便之後查找。最後更新：2026-12-13。</p>
+<div class="note"><b>我們的篩選條件</b>：① 不需要 GPU 訓練（目前只有 PC 的 CPU）；② 串流、延遲目標 100 ms（參考 Whispp 手機端 120 ms）；③ 支援中文、保留聲調；④ 能轉成<b>本人</b>的聲音（Whisper 2 Voice），也能換成別的聲音（Voice Transform）；⑤ 授權可用。</div>
+<h2 style="font-size:18px;margin:22px 0 8px">總覽</h2>
+<div class="wrap"><table>
+<tr><th>方案</th><th>狀態</th><th>年份／來源</th><th>程式／權重</th><th>串流／延遲</th><th>中文</th><th>轉成本人聲音</th><th>CPU 可訓練</th><th>一句話結論</th></tr>
+<tr class=""><td><b>MeanVC2</b></td><td><span class="tag t-use">採用中</span></td><td>2026，ASLP-lab</td><td class=y>有，Apache-2.0</td><td class=y>有；40 ms 版約 80 ms，120 ms 版 160 ms</td><td class=y>是</td><td class=y>是</td><td class=y>是（只調編碼器）</td><td>目前方案；字已清楚，聲調偏平</td></tr>
+<tr><td><b>WhisperVC</b></td><td><span class="tag t-test">已實測</span><span class="tag t-drop">不採用</span></td><td>2025，Duke Kunshan</td><td>權重有，CC BY-NC-SA</td><td class=n>否，CPU 每句約 18 秒</td><td class=y>是</td><td class=y>是</td><td class=n>否</td><td>連正常聲輸入都有外國腔</td></tr>
+<tr><td><b>WESPER</b></td><td><span class="tag t-sur">文獻調研</span></td><td>2023，東京大學（CHI）</td><td class=y>有，MIT，權重可下載</td><td class=n>否（錄完整段再轉）</td><td class=n>否（英文 HuBERT）</td><td class=n>否（固定英文女聲）</td><td>—</td><td>經典對照組，產品不適用</td></tr>
+<tr><td><b>DistillW2N</b></td><td><span class="tag t-sur">文獻調研</span></td><td>2025，ICASSP</td><td>程式 MIT；權重連結失效</td><td>程式有因果選項，未標延遲</td><td class=n>否</td><td class=y>是</td><td>需重訓</td><td>輕量但真實耳語效果差</td></tr>
+<tr><td><b>FlowW2N</b></td><td><span class="tag t-sur">文獻調研</span></td><td>2026，Samsung</td><td class=n>無</td><td class=n>未提</td><td class=n>否</td><td class=y>是</td><td class=n>否</td><td>借用「合成假耳語」做法</td></tr>
+<tr><td><b>WhisperVC-AV</b></td><td><span class="tag t-sur">文獻調研</span></td><td>2026，Duke Kunshan 等</td><td class=n>無</td><td class=n>否</td><td class=y>是</td><td class=y>是</td><td class=n>否</td><td>借用「小型修補模組」做法</td></tr>
+<tr><td><b>Matcha-TTS 解碼器</b></td><td><span class="tag t-drop">不採用</span></td><td>2024，KTH</td><td>有，MIT（TTS 用）</td><td>需改造</td><td>需重訓</td><td class=y>是</td><td class=n>否</td><td>要從頭訓練、需 GPU，暫不做</td></tr>
+<tr><td><b>whisper-streaming-vc</b></td><td><span class="tag t-sur">文獻調研</span></td><td>—</td><td>找不到</td><td>—</td><td>—</td><td>—</td><td>—</td><td>未找到同名專案，待補連結</td></tr>
+</table></div>
+
+<h2 style="font-size:18px;margin:26px 0 4px">逐一說明</h2>
+
+<div class="m" id="meanvc2"><h3>MeanVC2<span class="tag t-use">採用中</span></h3><div class="k">ASLP-lab（西北工業大學）・<a href="https://github.com/ASLP-lab/MeanVC2">GitHub</a>・Apache-2.0・<a href="meanvc2.html">我們的專頁</a></div>
+<ul><li><b>架構</b>：Fast-U2++ 串流辨識編碼器取內容特徵 → DiT 以 MeanFlow 3 步生成 mel → Vocos 16 kHz；音色由 WavLM-Large＋ECAPA 向量控制。生成模型約 1,800 萬參數。</li>
+<li><b>延遲</b>：120 ms 版＝120 ms 分段＋40 ms 前瞻＝160 ms；40 ms 版＝80 ms，官方端到端首包約 110 ms、單核 CPU RTF &lt; 0.633。<b>要達到 100 ms 目標需改用 40 ms 版</b>（待做）。</li>
+<li><b>優點</b>：串流、輕量、中文、正常聲輸入自然；只要微調辨識編碼器就能大幅改善耳語（CPU 數小時）。</li>
+<li><b>缺點</b>：原版沒為耳語設計；聲調起伏偏平（本人 5.6 半音，輸出約 2–3）。</li>
+<li><b>我們的結果</b>：發音距離 安靜 0.362 → 0.234、咖啡廳 0.445 → 0.304；音高回到本人音域。詳見 <a href="box_ft.html#tech">微調技術細節</a>。</li></ul></div>
+
+<div class="m" id="whispervc"><h3>WhisperVC<span class="tag t-test">已實測</span><span class="tag t-drop">不採用</span></h3><div class="k">Liu &amp; Li，Duke Kunshan University・<a href="https://arxiv.org/abs/2511.01056">arXiv 2511.01056</a>・權重 <a href="https://huggingface.co/RaydonLiu/WhisperVC">RaydonLiu/WhisperVC</a>（CC BY-NC-SA 4.0）・<a href="whispervc.html">我們的專頁</a></div>
+<ul><li><b>架構</b>：Whisper-large-v3 編碼器（6.4 億參數）→ VAE 對齊器 → FastSpeech2 → 流匹配 → HiFi-GAN 22.05 kHz。</li>
+<li><b>優點</b>：專為中文耳語設計，論文 CER 16.9%，音色相似度高。</li>
+<li><b>缺點</b>：整句處理不能串流，CPU 每句約 18 秒；模型大；非商用授權。</li>
+<li><b>我們的結果</b>：依公開權重重建推論並和官方輸出對照；調過流匹配溫度後仍有明顯外國腔，<b>連正常聲輸入也一樣</b>，判定聲調上限太低而放棄。</li></ul></div>
+
+<div class="m" id="wesper"><h3>WESPER<span class="tag t-sur">文獻調研</span></h3><div class="k">Jun Rekimoto，東京大學・CHI 2023・<a href="https://arxiv.org/abs/2303.01639">arXiv 2303.01639</a>・<a href="https://github.com/rkmt/wesper-demo">rkmt/wesper-demo</a>（MIT，權重在 Releases）</div>
+<ul><li><b>架構</b>：HuBERT 第 12 層內容特徵 → FastSpeech2 解碼器 → HiFi-GAN 16 kHz。</li>
+<li><b>優點</b>：耳語轉正常聲的經典開源方案；對輸入說話者零樣本；權重可直接下載，CPU 可推論。</li>
+<li><b>缺點</b>：輸出是固定的訓練聲音（LJSpeech 或 Google TTS 英文女聲），不能轉成本人；英文 HuBERT 保不住中文聲調；示範程式是錄完一段再轉，非 100 ms 串流。</li>
+<li><b>可能用途</b>：當「經典方案」對照組（排入晚間工作）；概念上對應 Voice Transform。</li></ul></div>
+
+<div class="m" id="distillw2n"><h3>DistillW2N<span class="tag t-sur">文獻調研</span></h3><div class="k">ICASSP 2025・<a href="https://ieeexplore.ieee.org/abstract/document/10888480">IEEE</a>・<a href="https://github.com/tan90xx/distillw2n">tan90xx/distillw2n</a>（MIT）</div>
+<ul><li><b>架構</b>：把 HuBERT 蒸餾成輕量內容抽取器，接 SoundStream 類解碼器直接輸出波形；程式有因果解碼選項。</li>
+<li><b>優點</b>：強調輕量、一次樣本（one-shot）轉成目標聲音。</li>
+<li><b>缺點</b>：README 指向的權重資料夾已 404，需自行訓練；英文 LibriTTS 訓練、聲碼器資料不到 100 小時；FlowW2N 論文在真實耳語上量到字錯率超過 100%（改良版約 37%）。</li></ul></div>
+
+<div class="m" id="floww2n"><h3>FlowW2N<span class="tag t-sur">文獻調研</span></h3><div class="k">Samsung R&amp;D UK／Samsung MX・<a href="https://arxiv.org/abs/2603.04296">arXiv 2603.04296</a>（投 ICASSP 2027）・無公開程式</div>
+<ul><li><b>架構</b>：Whisper Base 第 5 層內容特徵（交叉注意力）＋ECAPA 音色 → 24 層 DiT 流匹配（10 步）→ VAE 解碼器出波形。</li>
+<li><b>關鍵做法</b>：<b>完全不用真實耳語配對</b>，用 4 種訊號處理把正常聲做成假耳語（LPC 去聲帶等），配對天生對齊。英文 CHAINS／wTIMIT 字錯率比先前方法低 26–46%。</li>
+<li><b>缺點</b>：無程式／權重；英文；未談串流與延遲；需 GPU 訓練。</li>
+<li><b>可借用</b>：用中文正常聲大量合成假耳語，擴充我們辨識編碼器的訓練資料（CPU 可做）。</li></ul></div>
+
+<div class="m" id="whispervc-av"><h3>WhisperVC-AV<span class="tag t-sur">文獻調研</span></h3><div class="k">Yin、Liu、Li（Duke Kunshan、JHU、武漢大學、港中深）・<a href="https://arxiv.org/abs/2609.32843">arXiv 2609.32843</a>（投 ICASSP 2027）・無公開程式</div>
+<ul><li><b>架構</b>：凍結 WhisperVC，只在 Whisper 特徵後加小型修補模組（3 層卷積＋門控殘差）；可加 AV-HuBERT 唇形特徵。</li>
+<li><b>結果</b>：噪音下 CER 平均比 WhisperVC 低約 4 點；其中約 3 點來自純聲音修補，唇形再加不到 1 點。</li>
+<li><b>缺點</b>：底層是 WhisperVC（不能串流）；完整版需鏡頭拍唇形，盒子沒有。</li>
+<li><b>可借用</b>：「凍結大模型、只訓練小修補模組」——若在 MeanVC2 辨識編碼器上照做，個人化更新可能只要幾 MB，利於 BLE 傳進盒子。</li></ul></div>
+
+<div class="m" id="matcha"><h3>Matcha-TTS 解碼器<span class="tag t-drop">不採用</span></h3><div class="k">KTH・<a href="https://github.com/shivammehta25/Matcha-TTS">GitHub</a>（MIT）</div>
+<ul><li><b>構想</b>：保留它的流匹配解碼器，把文字編碼器換成耳語內容特徵。</li>
+<li><b>不採用原因</b>：沒有可直接接上的權重，需用數小時以上正常聲從頭訓練，需 GPU（2026-12-13 決定不做需 GPU 的方案）。</li></ul></div>
+
+<div class="m" id="streaming"><h3>whisper-streaming-vc<span class="tag t-sur">文獻調研</span></h3>
+<ul><li>GitHub、Hugging Face 都找不到同名專案（也搜過 whisper-stream-vc、streaming-vc）。最接近的是 Avdeeva、Gusev 等人〈Streaming ASR Encoder for Whisper-to-Speech Online Voice Conversion〉（IEEE OJSP 2024），未找到公開程式；其概念（串流辨識編碼器＋生成）與 MeanVC2 相近。<b>待補正確連結。</b></li></ul></div>
+
+<h2 style="font-size:18px;margin:26px 0 4px">商業參考</h2>
+<div class="m"><h3>Whispp</h3><div class="k">耳語即時轉自然聲的手機服務</div>
+<ul><li>手機端串流，延遲約 120 ms；兩個主打情境 Private Voice（隱私通話）與 Safe Voice（保護聲紋），即首頁影片。我們以 <b>100 ms</b> 為目標。</li></ul></div>
+<div class="m"><h3>Subtle Voicebuds</h3><div class="k">Subtle Computing・CES 2026</div>
+<ul><li>能收比耳語還小聲說話的耳機，199 美元附一年 App 訂閱（聽寫、AI 對話、語音筆記）。重點是「收得到、辨識得出」，不是轉成給對方聽的聲音。產品模式參考，見 <a href="product.html">產品模式</a>。</li></ul></div>
+
+<h2 style="font-size:18px;margin:26px 0 4px">資料集</h2>
+<div class="m"><h3>AISHELL6-Whisper<span class="tag t-use">採用中</span></h3><div class="k"><a href="https://huggingface.co/datasets/SMIIP-lab/AISHELL6-Whisper">Hugging Face</a>（申請制，CC BY-NC-SA 4.0）</div>
+<ul><li>中文耳語／正常聲逐句配對，各約 30 小時、167 人、錄音室 48 kHz，部分有臉部影片。已用驗證集 3,122 組（26 人）訓練辨識編碼器，訓練集（約 20 小時）尚未使用。只能研究用途。</li></ul></div>
+
+<h2 style="font-size:18px;margin:26px 0 4px">待辦（長時間工作排在晚上）</h2>
+<ul style="font-size:14px">
+<li>改用 MeanVC2 40 ms 版並重做辨識編碼器微調（達成 100 ms 目標）。</li>
+<li>從中文正常聲合成假耳語（FlowW2N 做法），擴充訓練資料。</li>
+<li>試「凍結編碼器＋小修補模組」（WhisperVC-AV 做法），比較效果與更新大小。</li>
+<li>WESPER 中文對照試聽。</li>
+<li>從耳語預測音高曲線，改善聲調。</li>
+</ul>
+<footer style="margin-top:40px;padding:22px 0 6px;border-top:1px solid #e3e5e8;text-align:center"><img src="img/dayday_logo.png" alt="DayDay Inc." style="height:56px;width:auto"></footer>
+</body></html>
