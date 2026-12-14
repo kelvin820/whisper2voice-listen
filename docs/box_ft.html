@@ -35,7 +35,14 @@ th{background:#fafafa}.hl{background:#eef6ff}audio{width:170px;height:32px}.t{ma
 <tr><td>s21</td><td class="t">帮我订明天下午四点去上海的高铁票。</td><td><audio controls preload="none" src="audio/box_ft/box_cafe_high/s21_whisper.mp3"></audio></td><td><audio controls preload="none" src="audio/box_ft/box_cafe_high/s21_orig.mp3"></audio></td><td><audio controls preload="none" src="audio/box_ft/box_cafe_high/s21_ft1.mp3"></audio></td><td><audio controls preload="none" src="audio/box_ft/box_cafe_high/s21_asr25.mp3"></audio></td><td class=hl><audio controls preload="none" src="audio/box_ft/box_cafe_high/s21_asr_a6.mp3"></audio></td><td><audio controls preload="none" src="audio/box_ft/normal/s21_normal.mp3"></audio></td></tr>
 </table></div>
 <h2 id="tech" style="font-size:20px;margin:36px 0 8px;border-top:1px solid #e3e5e8;padding-top:20px">微調技術細節</h2>
-<div class="note"><b>2026-12-13 音高（聲調）診斷</b>：用 5 句保留句量音高起伏（你本人 5.4 半音）與曲線相關。① 把<b>正常聲</b>送進 MeanVC2，形狀正確（相關 0.82–0.88）但起伏只剩 2.9 半音——<b>DiT 本身把起伏壓成一半</b>；② 耳語輸入時曲線形狀也錯（相關 0.3–0.6），<b>編碼器看不出耳語的聲調</b>。方案 A：用 WORLD 把輸出音高以平均為中心放大，試聽後選定 <b>×1.5</b>（×1.9 過頭），只能補 ①；② 改由「訓練時加聲調分類任務」與「音高預測器」處理，見<a href="models.html">模型探索紀錄</a>待辦。</div>
+<div class="note"><b>調整邏輯一覽</b>（數字皆為 5 句保留句；「距離」是內容特徵的餘弦距離，<b>不是 CER</b>，見下方評估指標）<ol style="margin:6px 0 0 18px;padding:0">
+<li><b>問題</b>：MeanVC2 的辨識編碼器沒看過耳語，耳語進去內容特徵就跑掉（和答案距離 0.33，正常聲約 0.08），後面生成模型只能「猜」。</li>
+<li><b>② 微調生成模型（DiT）</b>：硬教它從錯的特徵畫出正常聲 → 有聲音了，但字含糊、音調偏高。治標。</li>
+<li><b>③ 改微調辨識編碼器</b>：讓它把耳語「聽成」正常聲（編碼器距離 0.33 → 0.20），生成模型用原版 → 字明顯清楚、音高回到本人音域。治本，關鍵一步。</li>
+<li><b>④ 加 AISHELL6 耳語語料</b>：編碼器距離咖啡廳 0.256 → 0.233，對別人的耳語也有效（0.47 → 0.27）；但聲調更平。</li>
+<li><b>⑤ 音高診斷</b>：聲調平有兩個原因——DiT 本身把起伏壓成一半；耳語輸入時連音高「走勢」都錯。</li>
+<li><b>⑥ 換 40ms 低延遲版＋聲調輔助任務</b>：延遲從 160 ms 降到 80 ms（演算法），編碼器多學一個聲調分類 → 音高走勢相關從 0.56 升到 0.74（安靜）；起伏幅度仍只有本人一半。</li>
+</ol></div>
 
 <p style="font-size:14px">架構總覽見 <a href="meanvc2.html">MeanVC2 專頁的流程圖</a>。以下按時間順序記錄每一步做了什麼、為什麼、結果如何。全部在一台 PC 的 CPU 上完成，沒有用 GPU。</p>
 
@@ -48,7 +55,7 @@ th{background:#fafafa}.hl{background:#eef6ff}audio{width:170px;height:32px}.t{ma
 
 <h3 style="font-size:16px;margin:18px 0 6px">評估指標</h3>
 <ul style="font-size:14px">
-<li><b>發音距離</b>：把輸出再丟回原版辨識編碼器，取內容特徵，和本人同一句正常聲的內容特徵做 DTW，平均餘弦距離。越低代表發音越接近。參考：本人正常聲輸入轉出來約 0.08–0.09。</li>
+<li><b>發音距離</b>：把輸出再丟回原版辨識編碼器，取內容特徵，和本人同一句正常聲的內容特徵做 DTW，平均餘弦距離。越低代表發音越接近。參考：本人正常聲輸入轉出來約 0.08–0.09。<b>這不是字錯率（CER）</b>：0 代表特徵完全相同、1 代表完全無關，只能相對比較；目前還沒用獨立的語音辨識模型量 CER。另有「編碼器層距離」：不經生成模型，直接比耳語與正常聲進編碼器後的內容特徵，用來看編碼器微調本身的效果（③④⑥ 的 0.33 → 0.20 → 0.18 都是這個）。</li>
 <li><b>音色相似度</b>：ECAPA 說話者向量與目標音色的餘弦相似度。</li>
 <li><b>音高中位數／起伏</b>：pyin 抽基頻。本人正常說話中位約 109 Hz，起伏（標準差）約 5.6 個半音。起伏太小＝聲調平，聽起來像外國人講中文。</li>
 </ul>
@@ -81,11 +88,43 @@ th{background:#fafafa}.hl{background:#eef6ff}audio{width:170px;height:32px}.t{ma
 <li>結果：編碼器層距離安靜 0.182、咖啡廳 0.233（比 ③ 再好一些），對沒見過的別人耳語從 0.47 降到 0.27，泛化明顯。轉換後發音距離安靜 0.234、咖啡廳 0.304，咖啡廳下字再清楚一點；但聲調起伏變得更平（約 1.9–2.3 個半音）。推測是 AISHELL 的語句多是一字一字唸的詩句，語調本來就平。</li>
 </ul>
 
+<h3 style="font-size:16px;margin:18px 0 6px">⑤ 音高（聲調）診斷（2026-12-13）</h3>
+<ul style="font-size:14px">
+<li>用 pyin 抽基頻，以 MFCC-DTW 對齊到本人正常聲，量「起伏」（半音標準差，本人 5.4）與「走勢相關」（對齊後基頻曲線的相關係數）。</li>
+<li>把<b>正常聲</b>送進 MeanVC2：走勢正確（相關 0.82–0.88）但起伏只剩約 2.9 半音——<b>DiT 本身把起伏壓成一半</b>。</li>
+<li>耳語輸入：走勢也錯（安靜 0.43–0.62、咖啡廳 0.32–0.43）——<b>編碼器看不出耳語的聲調</b>。</li>
+<li>方案 A：用 WORLD 把輸出音高以中位數為中心放大，試聽選定 <b>×1.5</b>（×1.9 過頭）。只能補第一個原因。</li>
+</ul>
+<h3 style="font-size:16px;margin:18px 0 6px">⑥ 40ms 低延遲版＋聲調輔助任務（2026-12-13 夜間）</h3>
+<ul style="font-size:14px">
+<li><b>為什麼換 40ms</b>：產品目標延遲 100 ms。原本 120 ms 段長＋40 ms 前瞻＝160 ms；改用 MeanVC2 官方 40ms 版（40 ms 段長＋40 ms 前瞻＝80 ms，官方量端到端約 110 ms，單核 CPU RTF &lt; 0.63）。換用它的辨識編碼器（fastu2pp_80ms）與生成模型（meanvc2_40ms_40ms），生成模型維持原版不微調。</li>
+<li><b>聲調輔助任務</b>：在編碼器輸出（256 維內容特徵）接一個極小的分類頭（256→6：空白＋一到五聲），用 CTC 損失對「這句話的聲調序列」訓練（pypinyin 由文字轉出，輕聲記為 5）。用 CTC 是因為不需要逐字對齊——實測編碼器的 CTC 峰值數約是字數的 3 倍，逐字對齊不可行。權重 0.2，分類頭學習率 ×50。</li>
+<li><b>合成假耳語（c2 組）</b>：借 FlowW2N／CLARIS 的想法，把正常聲用 LPC（16 階）拆成聲道濾波器，激發改成白噪音（去掉聲帶振動），再套盒子通道模擬，當作額外的耳語配對；佔每批 25%。</li>
+<li><b>訓練</b>：從原版 40ms 編碼器開始，每批 AISHELL6 與自錄各半，其餘同 ④；各 600 步，CPU 約 16 秒／步，兩組共約 6.5 小時。</li>
+<li><b>聲調錯誤率</b>：分類頭貪婪解碼出的聲調序列與正確序列的編輯距離÷長度（可以超過 1）。盒子耳語 1.73 → 0.55、AISHELL 測試者 1.00 → 0.60。</li>
+</ul>
+<div class="wrap"><table style="min-width:700px">
+<tr><th>版本（延遲）</th><th>編碼器距離 安靜／咖啡廳</th><th>發音距離 安靜／咖啡廳</th><th>有聲比例 安靜／咖啡廳</th><th>音高起伏（半音）安靜／咖啡廳</th><th>走勢相關 安靜／咖啡廳</th></tr>
+<tr><td>④ 120ms 版（160 ms）</td><td class=n>0.182／0.233</td><td class=n>0.234／0.304</td><td class=n>—</td><td class=n>1.74／1.70</td><td class=n>0.56／0.43</td></tr>
+<tr><td>40ms 原版（80 ms）</td><td class=n>0.353／0.422</td><td class=n>0.406／0.480</td><td class=n>0.15／0.07</td><td class=n>幾乎無聲</td><td class=n>—</td></tr>
+<tr class=hl><td>c1：40ms＋聲調任務</td><td class=n>0.199／0.244</td><td class=n>0.257／0.315</td><td class=n>0.62／0.68</td><td class=n>2.68／2.24</td><td class=n><b>0.74／0.50</b></td></tr>
+<tr><td>c2：c1＋25% 合成假耳語</td><td class=n>0.199／0.243</td><td class=n>0.261／0.313</td><td class=n>0.60／0.65</td><td class=n>2.62／2.30</td><td class=n>0.72／0.47</td></tr>
+<tr><td>c1＋音高 ×1.5</td><td class=n>—</td><td class=n>—</td><td class=n>—</td><td class=n>2.31／2.99</td><td class=n>0.40／0.35</td></tr>
+<tr><td>參考：WESPER（固定英文聲音，非串流）</td><td class=n>—</td><td class=n>—</td><td class=n>—</td><td class=n>6.15／5.20</td><td class=n>0.66／0.70</td></tr>
+</table></div>
+<ul style="font-size:14px">
+<li><b>延遲減半，字只差一點</b>：40ms 版發音距離比 ④ 稍差（0.257 vs 0.234），換來 80 ms 延遲，符合 100 ms 目標。</li>
+<li><b>聲調任務有效</b>：音高走勢相關是目前最好（安靜 0.74、咖啡廳 0.50）。但起伏幅度仍只有本人一半，這是 DiT 的問題，編碼器端救不了。</li>
+<li><b>合成假耳語沒有明顯幫助</b>：c1、c2 幾乎一樣。可能 600 步太短，或 LPC 假耳語與真耳語差距仍大。</li>
+<li><b>×1.5 拉伸不適合 c1</b>：走勢相關從 0.74 掉到 0.40——拉伸會把錯誤一起放大，只在走勢已經對時才有用。</li>
+<li>WESPER 的起伏接近真人，但聲音固定、非串流、英文訓練，只當韻律上限的參考。</li>
+</ul>
 <h3 style="font-size:16px;margin:18px 0 6px">還沒解決與下一步</h3>
 <ul style="font-size:14px">
-<li><b>聲調偏平</b>：耳語沒有聲帶振動，不帶音高資訊；內容特徵本身也不太攜帶聲調。只改辨識編碼器能讓字清楚，救不回聲調。下一步考慮另外訓練一個小模型，從耳語直接預測音高曲線，再交給生成模型。</li>
+<li><b>聲調起伏偏平</b>：走勢已由聲調任務改善，剩下是幅度。下一步：方案 B 訓練小型音高預測器（從編碼器特徵＋聲調預測基頻曲線），或方案 D 讓生成模型直接吃基頻條件。</li>
+<li><b>量真正的字錯率</b>：用獨立的中文語音辨識模型對轉換結果算 CER，補足目前只有特徵距離的評估。</li>
 <li><b>資料</b>：AISHELL6 訓練集（約 20 小時）還沒用上；也考慮補模擬 LC3 壓縮。</li>
-<li><b>手機即時</b>：架構本來就是 120 ms 串流，接下來要量手機上的延遲與耗電。</li>
+<li><b>手機即時</b>：40ms 版演算法延遲 80 ms，接下來要量手機上的實際延遲與耗電。</li>
 </ul>
 <p style="font-size:12px;color:#666">④ 使用 AISHELL6-Whisper（CC BY-NC-SA 4.0）訓練，僅限非商業研究用途。錄音為本人同意下錄製，僅供評估。模型權重與訓練語料不公開。</p><footer style="margin-top:40px;padding:22px 0 6px;border-top:1px solid #e3e5e8;text-align:center"><img src="img/dayday_logo.png" alt="DayDay Inc." style="height:56px;width:auto"><div style="font-size:12px;color:#888;margin-top:8px">© 2026 DayDay Inc. All rights reserved.<br>本站原創文字、圖表與我們產生的轉換音檔版權屬 DayDay Inc.，未經授權請勿轉載或用於商業用途；第三方素材（影片、論文、資料集與其衍生音檔）依各自原授權。</div></footer>
 </body></html>
